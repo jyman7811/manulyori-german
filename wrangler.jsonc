@@ -8,6 +8,12 @@
     "binding": "ASSETS",
     "run_worker_first": ["/german", "/german/*"]
   },
+  "kv_namespaces": [
+    {
+      "binding": "TTS_CACHE",
+      "id": "a0b4901ef5734874b2f7d96103509350"
+    }
+  ],
   "vars": {
     "TTS_MODEL": "elevenlabs/eleven-v4",
     "TTS_VOICE": "DEZHhPbmb8LVZmWufkCh",
