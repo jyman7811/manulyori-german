@@ -451,6 +451,16 @@ strong {
   flex-wrap: wrap;
   gap: 6px;
 }
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.github-icon {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
 .sidebar .btn-ghost {
   color: var(--cover-muted);
   border-color: var(--cover-line);
@@ -2307,6 +2317,7 @@ textarea::placeholder {
     padding: 0 8px;
   }
   .server-tts-chip { display: none; }
+  .github-link span { display: none; }
   .sidebar-footer { order: 2; }
   .mini-timer-bar {
     padding: 5px 8px;

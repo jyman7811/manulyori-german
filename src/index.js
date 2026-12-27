@@ -1,6 +1,7 @@
 import daysManifest from "./days-manifest.js";
 
 const STATS_KEY = "stats:tts";
+const MAX_TTS_LENGTH = 800;
 const CACHE_ORIGIN = "https://tts-cache.internal";
 
 function parseBool(val, fallback) {
@@ -80,6 +81,7 @@ async function checkBasicAuth(request, env) {
     headers: {
       "WWW-Authenticate": 'Basic realm="Deutsch B2 Bootcamp", charset="UTF-8"',
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
@@ -107,6 +109,7 @@ function buildAudioResponse(audioBuffer, request, cacheStatus) {
     "Accept-Ranges": "bytes",
     "Cache-Control": "private, max-age=31536000, immutable",
     "X-TTS-Cache": cacheStatus,
+    "X-Content-Type-Options": "nosniff",
   });
 
   const rangeHeader = request.headers.get("Range");
@@ -216,6 +219,7 @@ async function handleDaysList() {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
@@ -240,6 +244,7 @@ async function handleTtsStatus(env) {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
@@ -266,8 +271,11 @@ async function handleTts(request, env, ctx) {
   if (!prepared) {
     return new Response("Missing text", { status: 400 });
   }
-  if (prepared.length > 2500) {
-    return new Response("Text too long", { status: 400 });
+  if (prepared.length > MAX_TTS_LENGTH) {
+    return new Response("Text too long", {
+      status: 400,
+      headers: { "X-Content-Type-Options": "nosniff" },
+    });
   }
 
   const cacheSeed = `${cfg.model}|${cfg.voice}|${cfg.stability.toFixed(2)}|${cfg.style.toFixed(2)}|${cfg.useEmotionTags ? "1" : "0"}|${prepared}`;
@@ -310,9 +318,13 @@ async function handleTts(request, env, ctx) {
   try {
     audioBuffer = await fetchFromOpenRouter(prepared, cfg);
   } catch (err) {
-    return new Response(`TTS generation failed: ${err?.message || "unknown error"}`, {
+    console.error("TTS upstream error:", err);
+    return new Response("TTS generation failed", {
       status: 502,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff",
+      },
     });
   }
 

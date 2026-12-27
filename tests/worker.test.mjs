@@ -172,3 +172,38 @@ test("/german/api/tts fetches OpenRouter on miss, caches in KV, and serves 206 R
     globalThis.fetch = origFetch;
   }
 });
+
+test("/german/api/tts rejects text exceeding 800 characters", async () => {
+  const env = createBaseEnv({ OPENROUTER_API_KEY: "test-key" });
+  const ctx = createMockCtx();
+  const longText = "a".repeat(801);
+  const res = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/tts?text=${longText}`),
+    env,
+    ctx
+  );
+  assert.equal(res.status, 400);
+  assert.equal(res.headers.get("X-Content-Type-Options"), "nosniff");
+});
+
+test("/german/api/tts masks upstream OpenRouter error details on 502", async () => {
+  const env = createBaseEnv({ OPENROUTER_API_KEY: "test-key" });
+  const ctx = createMockCtx();
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response("SECRET_INTERNAL_ACCOUNT_ERROR", { status: 402 });
+
+  try {
+    const res = await worker.fetch(
+      new Request("https://manulyori.xyz/german/api/tts?text=Hallo%20Welt"),
+      env,
+      ctx
+    );
+    assert.equal(res.status, 502);
+    const body = await res.text();
+    assert.equal(body, "TTS generation failed");
+    assert.ok(!body.includes("SECRET_INTERNAL_ACCOUNT_ERROR"));
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
