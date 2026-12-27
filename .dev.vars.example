@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local testing with `npm run dev`
+# In production, set these as Cloudflare Worker Secrets in the dashboard.
+OPENROUTER_API_KEY=sk-or-v1-YOUR_OPENROUTER_API_KEY_HERE
+AUTH_USER=manulyori
+AUTH_PASSWORD=change-me-to-a-strong-password

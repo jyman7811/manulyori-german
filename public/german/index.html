@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#263029" />
+  <title>Deutsch B2 · 60일 부트캠프 스튜디오</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-flag" aria-hidden="true">
+          <span class="flag-black"></span>
+          <span class="flag-red"></span>
+          <span class="flag-gold"></span>
+        </div>
+        <div>
+          <div class="brand-title">Deutsch B2</div>
+          <div class="brand-sub">60일 초압축 부트캠프</div>
+        </div>
+      </div>
+
+      <div class="day-switcher">
+        <div class="day-switcher-head">
+          <label for="daySelect">학습 일차</label>
+          <span class="day-ready-count" id="dayReadyCount">3일 준비됨</span>
+        </div>
+        <div class="day-stepper">
+          <button class="day-step-btn" id="prevDayBtn" title="이전 일차">◀</button>
+          <select id="daySelect"></select>
+          <button class="day-step-btn" id="nextDayBtn" title="다음 일차">▶</button>
+        </div>
+      </div>
+
+      <nav class="nav" role="tablist">
+        <button class="nav-btn active" data-view="dashboard">
+          <span class="nav-icon">⏱️</span>
+          <span class="nav-text">대시보드 · 타이머</span>
+          <span class="nav-text-mobile">타이머</span>
+        </button>
+        <button class="nav-btn" data-view="vocab">
+          <span class="nav-icon">🃏</span>
+          <span class="nav-text">SRS 단어장</span>
+          <span class="nav-text-mobile">단어장</span>
+          <span class="nav-badge" id="dueBadge">0</span>
+        </button>
+        <button class="nav-btn" data-view="grammar">
+          <span class="nav-icon">📐</span>
+          <span class="nav-text">문법 · 드릴</span>
+          <span class="nav-text-mobile">문법</span>
+        </button>
+        <button class="nav-btn" data-view="reading">
+          <span class="nav-icon">📖</span>
+          <span class="nav-text">독해 · 쉐도잉</span>
+          <span class="nav-text-mobile">독해</span>
+        </button>
+        <button class="nav-btn" data-view="output">
+          <span class="nav-icon">✍️</span>
+          <span class="nav-text">작문 · 회화 · 로드맵</span>
+          <span class="nav-text-mobile">작문</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-timer-bar" id="miniTimerBar" style="display:none;">
+          <span class="pulse-dot"></span>
+          <span id="miniTimerText">00:00:00</span>
+        </div>
+        <div class="server-tts-chip" id="serverTtsChip">🔊 서버 V4 공용 캐시 연결 중…</div>
+        <div class="footer-actions">
+          <button class="btn-ghost" id="themeToggle" title="종이 노트 / 야간 노트 전환">🌙 야간</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="topbar">
+        <div>
+          <div class="phase-pill" id="headerPhase">Phase 1 · A1</div>
+          <h1 class="page-title" id="headerTitle">Day 1 · 어순(V2·괄호), 1/4/3격 관사, 인칭대명사</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="stat-chip">
+            <span class="stat-chip-label">D-Day</span>
+            <strong id="ddayValue">D-60</strong>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip-label">오늘 학습</span>
+            <strong id="todayHoursValue">0h 00m / 8h</strong>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip-label">마스터 단어</span>
+            <strong id="masteredCountValue">0 / 70</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: Dashboard & 8-Hour Timer -->
+      <section class="view active" id="view-dashboard">
+        <div class="grid-2">
+          <!-- 4-Block 8-Hour Immersion Timer -->
+          <div class="card timer-card">
+            <div class="card-header">
+              <h2>오늘의 8시간 4블록 타이머</h2>
+              <span class="muted">2시간 × 4블록 풀타임 몰입</span>
+            </div>
+            <div class="active-timer-display">
+              <div class="active-block-label" id="activeBlockLabel">Block 1 · 어휘 &amp; SRS</div>
+              <div class="timer-clock" id="timerClock">00:00:00</div>
+              <div class="timer-sub" id="timerSub">목표 02:00:00 · 남은 시간 02:00:00</div>
+              <div class="timer-controls">
+                <button class="btn btn-primary" id="timerStartPause">▶ 타이머 시작</button>
+                <button class="btn btn-secondary" id="timerResetBlock">↺ 블록 초기화</button>
+                <button class="btn btn-ghost" id="timerAdd15">+15분 수동 기록</button>
+              </div>
+            </div>
+            <div class="block-list" id="blockList"></div>
+          </div>
+
+          <!-- Today's Mission Checklist & Quick Summary -->
+          <div class="card">
+            <div class="card-header">
+              <h2>오늘의 미션 체크리스트</h2>
+              <span class="muted" id="checklistProgress">0 / 4 완료</span>
+            </div>
+            <p class="day-summary" id="daySummary"></p>
+            <div class="checklist" id="dayChecklist"></div>
+
+            <div class="divider"></div>
+            <h3 class="sub-heading">빠른 학습 시작</h3>
+            <div class="quick-launch">
+              <button class="quick-btn" data-goto="vocab">
+                <strong id="qlVocabTitle">🃏 단어장 70개 돌리기</strong>
+                <span>der·die·das 성별 색 + 독일어 음성</span>
+              </button>
+              <button class="quick-btn" data-goto="grammar">
+                <strong id="qlGrammarTitle">📐 문법 20문제 드릴</strong>
+                <span id="qlGrammarSub">V2 어순 · 1/4/3격 · 인칭대명사</span>
+              </button>
+              <button class="quick-btn" data-goto="reading">
+                <strong id="qlReadingTitle">📖 독해 2편 &amp; 쉐도잉</strong>
+                <span>클릭 단어장 + 문장별 음성 재생</span>
+              </button>
+              <button class="quick-btn" data-goto="output">
+                <strong>✍️ 작문 첨삭 복사 &amp; 롤플레이</strong>
+                <span>채팅 튜터에게 원클릭 전송</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overview Stats Row -->
+        <div class="grid-4 dashboard-kpi-row">
+          <div class="card kpi-card">
+            <div class="kpi-label">60일 전체 진행률</div>
+            <div class="kpi-value" id="kpiRoadmap">0 / 60일</div>
+            <div class="progress-bar"><div class="progress-fill" id="kpiRoadmapBar" style="width:0%"></div></div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">오늘 8시간 달성률</div>
+            <div class="kpi-value" id="kpiHours">0%</div>
+            <div class="progress-bar"><div class="progress-fill green" id="kpiHoursBar" style="width:0%"></div></div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">문법 드릴 정답률</div>
+            <div class="kpi-value" id="kpiGrammar">0 / 20</div>
+            <div class="progress-bar"><div class="progress-fill purple" id="kpiGrammarBar" style="width:0%"></div></div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">오답 노트 대기</div>
+            <div class="kpi-value" id="kpiErrors">0개</div>
+            <div class="muted small">틀린 문제 자동 수집</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SRS Flashcards & Vocab List -->
+      <section class="view" id="view-vocab">
+        <div class="toolbar">
+          <div class="segmented" id="vocabModeTabs">
+            <button class="seg-btn active" data-vmode="study">플래시카드 (SRS)</button>
+            <button class="seg-btn" id="vocabListTabBtn" data-vmode="list">전체 단어장 (70)</button>
+          </div>
+          <div class="toolbar-right">
+            <select id="vocabCatFilter">
+              <option value="all">전체 카테고리</option>
+            </select>
+            <select id="vocabStatusFilter">
+              <option value="due">복습 필요 / 새 단어</option>
+              <option value="all">전체 단어</option>
+              <option value="hard">어려움 / 다시만</option>
+              <option value="mastered">마스터 완료</option>
+            </select>
+            <button class="btn btn-secondary" id="exportAnkiBtn">⬇ Anki CSV</button>
+          </div>
+        </div>
+
+        <!-- Flashcard Study Mode -->
+        <div id="vocabStudyPane">
+          <div class="gender-legend">
+            <span class="g-pill g-der">der 남성 (파랑)</span>
+            <span class="g-pill g-die">die 여성 (빨강)</span>
+            <span class="g-pill g-das">das 중성 (초록)</span>
+            <span class="g-pill g-verb">동사 (보라)</span>
+            <span class="g-pill g-adj">형용사·부사 (노랑)</span>
+            <span class="shortcut-hint">단축키: Space 뒤집기 · A 발음 · S 느리게 · 1~4 평가</span>
+          </div>
+
+          <div class="flashcard-stage">
+            <div class="flashcard" id="flashcard">
+              <div class="flashcard-top">
+                <span class="card-cat" id="fcCat">일상·시간</span>
+                <span class="card-counter" id="fcCounter">1 / 70</span>
+              </div>
+              <div class="flashcard-body" id="fcBody">
+                <div class="fc-front">
+                  <div class="fc-article" id="fcArticle">der</div>
+                  <div class="fc-word" id="fcWord">Alltag</div>
+                  <div class="fc-plural" id="fcPlural">Pl. -</div>
+                  <div class="fc-audio-row">
+                    <button class="btn btn-secondary btn-sm" id="fcSpeakNormal">🔊 발음 듣기 (A)</button>
+                    <button class="btn btn-ghost btn-sm" id="fcSpeakSlow">🐢 천천히 0.75x (S)</button>
+                  </div>
+                  <button class="btn btn-primary fc-flip-btn" id="fcFlipBtn">뜻 &amp; 예문 보기 (Space)</button>
+                </div>
+
+                <div class="fc-back" id="fcBack" style="display:none;">
+                  <div class="fc-meaning" id="fcMeaning">일상</div>
+                  <div class="fc-example-box">
+                    <div class="fc-example-de" id="fcExampleDe">Mein Alltag ist sehr intensiv.</div>
+                    <div class="fc-example-ko" id="fcExampleKo">내 일상은 매우 빡빡하다.</div>
+                    <button class="btn btn-ghost btn-sm" id="fcSpeakExample" style="margin-top:8px;">🔊 예문 듣기</button>
+                  </div>
+                  <div class="srs-buttons">
+                    <button class="srs-btn srs-again" data-rate="1"><strong>1 · 다시</strong><span>1분 뒤</span></button>
+                    <button class="srs-btn srs-hard" data-rate="2"><strong>2 · 어려움</strong><span>10분 뒤</span></button>
+                    <button class="srs-btn srs-good" data-rate="3"><strong>3 · 알겠음</strong><span>1일+ 뒤</span></button>
+                    <button class="srs-btn srs-easy" data-rate="4"><strong>4 · 쉬움</strong><span>4일+ 뒤</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="empty-state" id="fcEmptyState" style="display:none;">
+              <h3>🎉 현재 필터의 복습 카드를 모두 끝냈습니다!</h3>
+              <p class="muted">필터를 "전체 단어"로 바꾸거나 다음 학습 블록으로 넘어가세요.</p>
+              <button class="btn btn-primary" id="fcShowAllBtn">전체 단어로 다시 돌리기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vocab Table List Mode -->
+        <div id="vocabListPane" style="display:none;">
+          <div class="card">
+            <div class="search-row">
+              <input type="text" id="vocabSearch" placeholder="독일어 또는 한국어 뜻 검색..." />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>발음</th>
+                    <th>카테고리</th>
+                    <th>독일어 (관사·복수/변화)</th>
+                    <th>뜻</th>
+                    <th>예문</th>
+                    <th>상태</th>
+                  </tr>
+                </thead>
+                <tbody id="vocabTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Grammar Notes & Interactive Drills -->
+      <section class="view" id="view-grammar">
+        <div class="toolbar">
+          <div class="segmented" id="grammarModeTabs">
+            <button class="seg-btn active" data-gmode="notes">핵심 문법 정리</button>
+            <button class="seg-btn" id="grammarDrillTabBtn" data-gmode="drill">실전 드릴 (20문제)</button>
+            <button class="seg-btn" data-gmode="errors">오답 노트 <span id="errorTabCount">(0)</span></button>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-ghost" id="resetDrillsBtn">↺ 드릴 기록 초기화</button>
+          </div>
+        </div>
+
+        <div id="grammarNotesPane"></div>
+
+        <div id="grammarDrillPane" style="display:none;">
+          <div class="umlaut-bar">
+            <span class="muted small">특수문자 클릭 입력:</span>
+            <button class="umlaut-btn" data-char="ä">ä</button>
+            <button class="umlaut-btn" data-char="ö">ö</button>
+            <button class="umlaut-btn" data-char="ü">ü</button>
+            <button class="umlaut-btn" data-char="ß">ß</button>
+            <button class="umlaut-btn" data-char="Ä">Ä</button>
+            <button class="umlaut-btn" data-char="Ö">Ö</button>
+            <button class="umlaut-btn" data-char="Ü">Ü</button>
+          </div>
+          <div id="drillContainer" class="drill-list"></div>
+        </div>
+
+        <div id="grammarErrorsPane" style="display:none;">
+          <div id="errorListContainer" class="drill-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Reading & Shadowing Lab -->
+      <section class="view" id="view-reading">
+        <div class="toolbar">
+          <div class="segmented" id="readingSelector"></div>
+          <div class="toolbar-right">
+            <label class="toggle-inline">
+              <input type="checkbox" id="toggleTranslation" />
+              <span>한국어 번역 보기</span>
+            </label>
+            <select id="ttsRate">
+              <option value="0.75">속도 0.75x (쉐도잉 입문)</option>
+              <option value="0.9" selected>속도 0.9x (표준 학습)</option>
+              <option value="1.0">속도 1.0x (원어민 속도)</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="playAllReadingBtn">▶ 전체 낭독</button>
+            <button class="btn btn-ghost btn-sm" id="stopTtsBtn">⏹ 정지</button>
+          </div>
+        </div>
+
+        <div class="reading-layout">
+          <div class="card reading-text-card">
+            <div class="card-header">
+              <h2 id="readingTitle">Text 1</h2>
+              <span class="phase-pill" id="readingLevel">A1+</span>
+            </div>
+            <p class="muted small" style="margin-bottom: 14px;">
+              💡 밑줄 친 핵심 단어를 클릭하면 오른쪽 단어장에 뜻과 문법 포인트가 표시됩니다. 각 문장의 🔊 버튼으로 문장별 쉐도잉을 연습하세요.
+            </p>
+            <div id="readingSentences" class="sentence-list"></div>
+
+            <div class="divider"></div>
+            <h3 class="sub-heading">독해 확인 문제 (Leseverstehen)</h3>
+            <div id="readingQuiz"></div>
+          </div>
+
+          <aside class="card glossary-card">
+            <div class="card-header">
+              <h3>클릭 단어장 · 핵심 표현</h3>
+            </div>
+            <div id="glossaryActive" class="glossary-focus">
+              <p class="muted small">지문에서 밑줄 친 단어를 클릭해 보세요.</p>
+            </div>
+            <div class="divider"></div>
+            <div id="glossaryList" class="glossary-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 5: Writing, Speaking & 60-Day Roadmap -->
+      <section class="view" id="view-output">
+        <div class="grid-2">
+          <!-- Writing Studio -->
+          <div class="card">
+            <div class="card-header">
+              <h2 id="writingTitle">작문 스튜디오 (Schreiben)</h2>
+              <span class="muted" id="wordCountBadge">0 단어</span>
+            </div>
+            <p class="day-summary" id="writingInstructions"></p>
+
+            <div class="starter-box">
+              <div class="small muted" style="margin-bottom:6px;">클릭해서 초안에 넣기 (도움 문장):</div>
+              <div id="writingStarters" class="starter-chips"></div>
+            </div>
+
+            <div class="umlaut-bar" style="margin-top:12px;">
+              <span class="muted small">특수문자:</span>
+              <button class="umlaut-btn write-umlaut" data-char="ä">ä</button>
+              <button class="umlaut-btn write-umlaut" data-char="ö">ö</button>
+              <button class="umlaut-btn write-umlaut" data-char="ü">ü</button>
+              <button class="umlaut-btn write-umlaut" data-char="ß">ß</button>
+              <button class="umlaut-btn write-umlaut" data-char="Ä">Ä</button>
+              <button class="umlaut-btn write-umlaut" data-char="Ö">Ö</button>
+              <button class="umlaut-btn write-umlaut" data-char="Ü">Ü</button>
+            </div>
+
+            <textarea id="writingArea" rows="9" placeholder="여기에 독일어 작문을 입력하세요... (자동 저장됩니다)"></textarea>
+            <div class="output-actions">
+              <button class="btn btn-primary" id="copyForTutorBtn">📋 채팅 튜터 첨삭용 복사</button>
+              <button class="btn btn-secondary" id="speakDraftBtn">🔊 내 작문 독일어로 듣기</button>
+              <button class="btn btn-ghost" id="clearDraftBtn">지우기</button>
+            </div>
+          </div>
+
+          <!-- Speaking Studio -->
+          <div class="card">
+            <div class="card-header">
+              <h2 id="speakingTitle">회화 &amp; 2분 독백 (Sprechen)</h2>
+              <span class="muted">매일 소리 내기 필수</span>
+            </div>
+            <div class="monolog-timer-box">
+              <div>
+                <div class="small muted">2분 스피킹 독백 타이머</div>
+                <div class="monolog-clock" id="monologClock">02:00</div>
+              </div>
+              <div class="monolog-btns">
+                <button class="btn btn-primary btn-sm" id="monologStartBtn">▶ 시작</button>
+                <button class="btn btn-ghost btn-sm" id="monologResetBtn">↺ 2:00</button>
+              </div>
+            </div>
+
+            <div id="speakingScenarios" class="scenario-list"></div>
+          </div>
+        </div>
+
+        <!-- 60-Day Interactive Roadmap -->
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-header">
+            <h2>60일 A1 → B2 부트캠프 전체 로드맵</h2>
+            <div class="segmented" id="roadmapPhaseFilter">
+              <button class="seg-btn active" data-phase="all">전체 (60일)</button>
+              <button class="seg-btn" data-phase="A1">A1 (1–7)</button>
+              <button class="seg-btn" data-phase="A2">A2 (8–14)</button>
+              <button class="seg-btn" data-phase="B1">B1 (15–28)</button>
+              <button class="seg-btn" data-phase="B2">B2 (29–60)</button>
+            </div>
+          </div>
+          <div class="roadmap-grid" id="roadmapGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Roadmap & App Script (Day packs are auto-discovered dynamically via /api/days!) -->
+  <script src="data/roadmap.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

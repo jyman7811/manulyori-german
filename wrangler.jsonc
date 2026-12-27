@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "manulyori-german",
+  "main": "src/index.js",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/german", "/german/*"]
+  },
+  "vars": {
+    "TTS_MODEL": "elevenlabs/eleven-v4",
+    "TTS_VOICE": "DEZHhPbmb8LVZmWufkCh",
+    "TTS_STABILITY": "0.30",
+    "TTS_SIMILARITY_BOOST": "0.78",
+    "TTS_STYLE": "0.55",
+    "TTS_USE_SPEAKER_BOOST": "true",
+    "TTS_LANGUAGE_CODE": "de",
+    "TTS_USE_EMOTION_TAGS": "true",
+    "AUTH_USER": "manulyori"
+  }
+}
