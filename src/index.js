@@ -355,8 +355,8 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
 
-    // Normalize /german -> /german/ so relative asset & API paths resolve cleanly
-    if (pathname === "/german") {
+    // Redirect / and /german -> /german/ so relative asset & API paths resolve cleanly
+    if (pathname === "/" || pathname === "/german") {
       url.pathname = "/german/";
       return Response.redirect(url.toString(), 302);
     }

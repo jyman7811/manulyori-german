@@ -107,9 +107,10 @@ test("Basic Auth protects /german/* when AUTH_PASSWORD is set", async () => {
   assert.equal(body.days.length, 7);
   assert.deepEqual(body.days[0], { day: 1, file: "data/day01.js" });
 
-  // Root page stays public even when AUTH_PASSWORD is set
+  // Root path redirects to /german/ before auth check
   const rootRes = await worker.fetch(new Request("https://manulyori.xyz/"), env, ctx);
-  assert.equal(rootRes.status, 200);
+  assert.equal(rootRes.status, 302);
+  assert.equal(rootRes.headers.get("Location"), "https://manulyori.xyz/german/");
 });
 
 test("/german/api/tts fetches OpenRouter on miss, caches in KV, and serves 206 Range", async () => {
