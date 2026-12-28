@@ -2,6 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "deutsch_b2_bootcamp_v1";
+  const SYNC_KEY_STORAGE = "deutsch_b2_sync_key_v1";
+  const SYNC_PREFS_STORAGE = "deutsch_b2_sync_prefs_v1";
   const ROADMAP = window.DEUTSCH_ROADMAP;
   const DAYS = window.DEUTSCH_DAYS || {};
 
@@ -13,11 +15,15 @@
     activeBlock: "vocab",
     blockSeconds: {},
     checklist: {},
+    checklistUpdatedAt: {},
     completedDays: {},
+    completedDaysUpdatedAt: {},
     srs: {},
     drillResults: {},
     readingQuiz: {},
-    drafts: {}
+    readingQuizUpdatedAt: {},
+    drafts: {},
+    draftUpdatedAt: {}
   };
 
   let state = loadState();
@@ -25,6 +31,15 @@
   let activeView = "dashboard";
   let timerInterval = null;
   let timerRunning = false;
+
+  // Zero-Knowledge Sync runtime state (never stored inside progress JSON)
+  let syncCreds = null; // { rawKey, slotId, authToken, aesKey, sessionOnly }
+  let syncPrefs = loadSyncPrefs();
+  let syncDebounceTimer = null;
+  let syncLastPayloadHash = "";
+  let syncLastPullAt = 0;
+  let syncBusy = false;
+  let syncDirty = false;
 
   // Vocab UI state
   let vocabQueue = [];
@@ -62,11 +77,529 @@
     }
   }
 
-  function saveState() {
+  function saveState(opts = {}) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
       console.warn("Failed to save state", e);
+    }
+    if (opts.sync !== false) {
+      syncDirty = true;
+      scheduleSyncPush();
+    }
+  }
+
+  function loadSyncPrefs() {
+    try {
+      const raw = localStorage.getItem(SYNC_PREFS_STORAGE);
+      if (!raw) return { includeDrafts: true, lastSyncedAt: 0 };
+      const p = JSON.parse(raw);
+      return {
+        includeDrafts: p.includeDrafts !== false,
+        lastSyncedAt: Number(p.lastSyncedAt || 0)
+      };
+    } catch {
+      return { includeDrafts: true, lastSyncedAt: 0 };
+    }
+  }
+
+  function saveSyncPrefs() {
+    try {
+      localStorage.setItem(SYNC_PREFS_STORAGE, JSON.stringify(syncPrefs));
+    } catch {}
+  }
+
+  // ---- Zero-Knowledge E2E Sync Engine (256-bit Random Key + HKDF-SHA-256 + AES-256-GCM) ----
+  const SYNC_KEY_RE = /^[A-Za-z0-9_-]{32,128}$/;
+
+  function bytesToHex(bytes) {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function bytesToBase64(bytes) {
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function generateSyncKey() {
+    const raw = new Uint8Array(32); // 256-bit cryptographic random key
+    crypto.getRandomValues(raw);
+    return bytesToBase64(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+
+  function extractSyncKey(input) {
+    const trimmed = String(input || "").trim();
+    if (!trimmed) return "";
+    const hashIdx = trimmed.indexOf("#sync=");
+    const candidate = hashIdx >= 0 ? trimmed.slice(hashIdx + 6).split("&")[0].trim() : trimmed;
+    return SYNC_KEY_RE.test(candidate) ? candidate : "";
+  }
+
+  async function deriveSyncCredentials(rawKey, sessionOnly = false) {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error("HTTPS 또는 localhost 환경에서만 암호화 동기화를 사용할 수 있습니다.");
+    }
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey("raw", enc.encode(rawKey), "HKDF", false, [
+      "deriveBits",
+      "deriveKey"
+    ]);
+    const salt = enc.encode("manulyori-german-zk-sync-v1");
+
+    const slotBits = await crypto.subtle.deriveBits(
+      { name: "HKDF", hash: "SHA-256", salt, info: enc.encode("deutsch-sync-slot-v1") },
+      baseKey,
+      256
+    );
+    const authBits = await crypto.subtle.deriveBits(
+      { name: "HKDF", hash: "SHA-256", salt, info: enc.encode("deutsch-sync-auth-v1") },
+      baseKey,
+      256
+    );
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: "HKDF", hash: "SHA-256", salt, info: enc.encode("deutsch-sync-enc-v1") },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+
+    return {
+      rawKey,
+      slotId: bytesToHex(new Uint8Array(slotBits)),
+      authToken: bytesToHex(new Uint8Array(authBits)),
+      aesKey,
+      sessionOnly
+    };
+  }
+
+  function storeSyncKey(rawKey, sessionOnly) {
+    try {
+      localStorage.removeItem(SYNC_KEY_STORAGE);
+      sessionStorage.removeItem(SYNC_KEY_STORAGE);
+      if (rawKey) {
+        (sessionOnly ? sessionStorage : localStorage).setItem(SYNC_KEY_STORAGE, rawKey);
+      }
+    } catch {}
+  }
+
+  function readStoredSyncKey() {
+    try {
+      const sKey = sessionStorage.getItem(SYNC_KEY_STORAGE);
+      if (sKey && SYNC_KEY_RE.test(sKey)) return { rawKey: sKey, sessionOnly: true };
+      const lKey = localStorage.getItem(SYNC_KEY_STORAGE);
+      if (lKey && SYNC_KEY_RE.test(lKey)) return { rawKey: lKey, sessionOnly: false };
+    } catch {}
+    return null;
+  }
+
+  function buildSyncPayloadObject() {
+    return {
+      v: 1,
+      theme: state.theme,
+      currentDay: state.currentDay,
+      startDate: state.startDate,
+      activeBlock: state.activeBlock,
+      blockSeconds: state.blockSeconds || {},
+      checklist: state.checklist || {},
+      checklistUpdatedAt: state.checklistUpdatedAt || {},
+      completedDays: state.completedDays || {},
+      completedDaysUpdatedAt: state.completedDaysUpdatedAt || {},
+      srs: state.srs || {},
+      drillResults: state.drillResults || {},
+      readingQuiz: state.readingQuiz || {},
+      readingQuizUpdatedAt: state.readingQuizUpdatedAt || {},
+      drafts: syncPrefs.includeDrafts ? state.drafts || {} : {},
+      draftUpdatedAt: syncPrefs.includeDrafts ? state.draftUpdatedAt || {} : {}
+    };
+  }
+
+  async function hashTextSha256(str) {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return bytesToHex(new Uint8Array(digest));
+  }
+
+  async function encryptPayload(payloadObj, aesKey) {
+    const iv = new Uint8Array(12);
+    crypto.getRandomValues(iv);
+    const plainBytes = new TextEncoder().encode(JSON.stringify(payloadObj));
+    const ctBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, plainBytes);
+    return {
+      iv: bytesToBase64(iv),
+      ciphertext: bytesToBase64(new Uint8Array(ctBuf))
+    };
+  }
+
+  async function decryptPayload(ivB64, ctB64, aesKey) {
+    const iv = base64ToBytes(ivB64);
+    const ct = base64ToBytes(ctB64);
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, ct);
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  // Conflict-free item-level merge so laptop + phone never clobber each other
+  function mergeProgressStates(local, remote) {
+    if (!remote || typeof remote !== "object") return false;
+    let changed = false;
+
+    // 1. blockSeconds: always take Math.max per day/block
+    const rBlocks = remote.blockSeconds || {};
+    for (const dayKey of Object.keys(rBlocks)) {
+      if (!local.blockSeconds[dayKey]) local.blockSeconds[dayKey] = { vocab: 0, grammar: 0, input: 0, output: 0 };
+      const rb = rBlocks[dayKey] || {};
+      for (const bk of ["vocab", "grammar", "input", "output"]) {
+        const rv = Number(rb[bk] || 0);
+        const lv = Number(local.blockSeconds[dayKey][bk] || 0);
+        if (rv > lv) {
+          local.blockSeconds[dayKey][bk] = rv;
+          changed = true;
+        }
+      }
+    }
+
+    // 2. SRS cards: prefer newer updatedAt (fallback: higher reps or nextReviewAt)
+    const rSrs = remote.srs || {};
+    for (const id of Object.keys(rSrs)) {
+      const rv = rSrs[id];
+      const lv = local.srs[id];
+      if (!rv || typeof rv !== "object") continue;
+      if (!lv) {
+        local.srs[id] = rv;
+        changed = true;
+      } else {
+        const rTs = Number(rv.updatedAt || rv.nextReviewAt || 0);
+        const lTs = Number(lv.updatedAt || lv.nextReviewAt || 0);
+        if (rTs > lTs || (rTs === lTs && Number(rv.reps || 0) > Number(lv.reps || 0))) {
+          local.srs[id] = rv;
+          changed = true;
+        }
+      }
+    }
+
+    // 3. Checklist: per-item timestamp (fallback: OR)
+    const rChecks = remote.checklist || {};
+    const rCheckTs = remote.checklistUpdatedAt || {};
+    if (!local.checklistUpdatedAt) local.checklistUpdatedAt = {};
+    for (const dayKey of Object.keys(rChecks)) {
+      if (!local.checklist[dayKey]) local.checklist[dayKey] = {};
+      const dayMap = rChecks[dayKey] || {};
+      for (const idx of Object.keys(dayMap)) {
+        const tsKey = `${dayKey}_${idx}`;
+        const rTs = Number(rCheckTs[tsKey] || 0);
+        const lTs = Number(local.checklistUpdatedAt[tsKey] || 0);
+        const rVal = Boolean(dayMap[idx]);
+        const lVal = Boolean(local.checklist[dayKey][idx]);
+        if (rTs > lTs || (rTs === 0 && lTs === 0 && rVal && !lVal)) {
+          if (lVal !== rVal) changed = true;
+          local.checklist[dayKey][idx] = rVal;
+          local.checklistUpdatedAt[tsKey] = Math.max(rTs, lTs);
+        }
+      }
+    }
+
+    // 4. Completed Days: per-day timestamp (fallback: OR)
+    const rComp = remote.completedDays || {};
+    const rCompTs = remote.completedDaysUpdatedAt || {};
+    if (!local.completedDaysUpdatedAt) local.completedDaysUpdatedAt = {};
+    for (const dayKey of Object.keys(rComp)) {
+      const rTs = Number(rCompTs[dayKey] || 0);
+      const lTs = Number(local.completedDaysUpdatedAt[dayKey] || 0);
+      const rVal = Boolean(rComp[dayKey]);
+      const lVal = Boolean(local.completedDays[dayKey]);
+      if (rTs > lTs || (rTs === 0 && lTs === 0 && rVal && !lVal)) {
+        if (lVal !== rVal) changed = true;
+        local.completedDays[dayKey] = rVal;
+        local.completedDaysUpdatedAt[dayKey] = Math.max(rTs, lTs);
+      }
+    }
+
+    // 5. Drill results: newer updatedAt wins
+    const rDrills = remote.drillResults || {};
+    for (const id of Object.keys(rDrills)) {
+      const rv = rDrills[id];
+      const lv = local.drillResults[id];
+      if (!rv || typeof rv !== "object") continue;
+      if (!lv) {
+        local.drillResults[id] = rv;
+        changed = true;
+      } else if (Number(rv.updatedAt || 0) > Number(lv.updatedAt || 0)) {
+        local.drillResults[id] = rv;
+        changed = true;
+      }
+    }
+
+    // 6. Reading quiz: newer updatedAt wins
+    const rQuiz = remote.readingQuiz || {};
+    const rQuizTs = remote.readingQuizUpdatedAt || {};
+    if (!local.readingQuizUpdatedAt) local.readingQuizUpdatedAt = {};
+    for (const qKey of Object.keys(rQuiz)) {
+      const rTs = Number(rQuizTs[qKey] || 0);
+      const lTs = Number(local.readingQuizUpdatedAt[qKey] || 0);
+      if (local.readingQuiz[qKey] === undefined || rTs > lTs) {
+        if (local.readingQuiz[qKey] !== rQuiz[qKey]) changed = true;
+        local.readingQuiz[qKey] = rQuiz[qKey];
+        local.readingQuizUpdatedAt[qKey] = Math.max(rTs, lTs);
+      }
+    }
+
+    // 7. Drafts (only when includeDrafts is enabled)
+    if (syncPrefs.includeDrafts && remote.drafts) {
+      const rDraftTs = remote.draftUpdatedAt || {};
+      if (!local.draftUpdatedAt) local.draftUpdatedAt = {};
+      for (const dayKey of Object.keys(remote.drafts)) {
+        const rText = String(remote.drafts[dayKey] || "");
+        if (!rText) continue;
+        const rTs = Number(rDraftTs[dayKey] || 0);
+        const lTs = Number(local.draftUpdatedAt[dayKey] || 0);
+        const lText = String(local.drafts[dayKey] || "");
+        if (!lText || rTs > lTs) {
+          if (lText !== rText) changed = true;
+          local.drafts[dayKey] = rText;
+          local.draftUpdatedAt[dayKey] = Math.max(rTs, lTs);
+        }
+      }
+    }
+
+    // 8. StartDate: keep earlier valid startDate
+    if (typeof remote.startDate === "string" && (!local.startDate || remote.startDate < local.startDate)) {
+      local.startDate = remote.startDate;
+      changed = true;
+    }
+
+    return changed;
+  }
+
+  function updateSyncUi() {
+    const dot = document.getElementById("syncDot");
+    const label = document.getElementById("syncBtnLabel");
+    if (dot) {
+      dot.className = "sync-dot" + (syncBusy ? " busy" : syncCreds ? " on" : "");
+    }
+    if (label) {
+      label.textContent = syncCreds ? "동기화됨" : "동기화";
+    }
+
+    const modal = document.getElementById("syncModal");
+    if (!modal || modal.style.display === "none") return;
+
+    const discPane = document.getElementById("syncDisconnectedPane");
+    const connPane = document.getElementById("syncConnectedPane");
+    if (syncCreds) {
+      discPane.style.display = "none";
+      connPane.style.display = "block";
+      document.getElementById("syncActiveKeyInput").value = syncCreds.rawKey;
+      document.getElementById("syncIncludeDraftsCheck").checked = syncPrefs.includeDrafts;
+
+      const metaEl = document.getElementById("syncStatusMeta");
+      const modeLabel = syncCreds.sessionOnly ? "공용 기기(세션 전용)" : "이 기기 기억됨";
+      if (syncPrefs.lastSyncedAt) {
+        const d = new Date(syncPrefs.lastSyncedAt);
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const ss = String(d.getSeconds()).padStart(2, "0");
+        metaEl.textContent = `마지막 동기화: ${hh}:${mm}:${ss} · ${modeLabel} · 180일 미사용 시 자동 파기`;
+      } else {
+        metaEl.textContent = `연결됨 · ${modeLabel}`;
+      }
+
+      const qrBox = document.getElementById("syncQrBox");
+      if (qrBox && window.DeutschQR) {
+        const shareUrl = `${window.location.origin}${window.location.pathname}#sync=${syncCreds.rawKey}`;
+        try {
+          qrBox.innerHTML = window.DeutschQR.toSvg(shareUrl, 168);
+        } catch {
+          qrBox.innerHTML = `<div class="small muted">QR 생성 불가 (키를 복사하세요)</div>`;
+        }
+      }
+    } else {
+      discPane.style.display = "block";
+      connPane.style.display = "none";
+    }
+  }
+
+  function scheduleSyncPush() {
+    if (!syncCreds || window.location.protocol === "file:") return;
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(() => {
+      pushSyncState(false);
+    }, 4000);
+  }
+
+  async function pushSyncState(force = false, keepalive = false) {
+    if (!syncCreds || window.location.protocol === "file:") return false;
+    try {
+      const payloadObj = buildSyncPayloadObject();
+      const canonical = JSON.stringify(payloadObj);
+      const payloadHash = await hashTextSha256(canonical);
+      if (!force && payloadHash === syncLastPayloadHash) {
+        syncDirty = false;
+        return true;
+      }
+
+      syncBusy = true;
+      updateSyncUi();
+
+      const encrypted = await encryptPayload(payloadObj, syncCreds.aesKey);
+      const bodyStr = JSON.stringify(encrypted);
+      const res = await fetch(`api/sync/${syncCreds.slotId}`, {
+        method: "PUT",
+        keepalive,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Sync-Auth": syncCreds.authToken
+        },
+        body: bodyStr
+      });
+
+      if (res.status === 403) {
+        showToast("동기화 키 인증이 거부되었습니다(403).");
+        return false;
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      syncLastPayloadHash = payloadHash;
+      syncDirty = false;
+      syncPrefs.lastSyncedAt = Date.now();
+      saveSyncPrefs();
+      return true;
+    } catch (err) {
+      console.warn("Sync push failed:", err);
+      return false;
+    } finally {
+      syncBusy = false;
+      updateSyncUi();
+    }
+  }
+
+  async function pullAndMergeSync({ pushIfLocalNewer = true, silent = false } = {}) {
+    if (!syncCreds || window.location.protocol === "file:") return false;
+    syncLastPullAt = Date.now();
+    syncBusy = true;
+    updateSyncUi();
+
+    try {
+      const res = await fetch(`api/sync/${syncCreds.slotId}`, {
+        method: "GET",
+        cache: "no-store",
+        headers: { "X-Sync-Auth": syncCreds.authToken }
+      });
+
+      if (res.status === 404) {
+        // Brand-new slot on server -> push our current local progress
+        syncBusy = false;
+        const ok = await pushSyncState(true);
+        if (!silent && ok) showToast("☁️ 새 암호화 슬롯에 진행도를 저장했습니다!");
+        return ok;
+      }
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const remoteObj = await decryptPayload(data.iv, data.ciphertext, syncCreds.aesKey);
+      const remoteHash = await hashTextSha256(JSON.stringify(remoteObj));
+      const changed = mergeProgressStates(state, remoteObj);
+
+      if (changed) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+        applyTheme();
+        syncDayControls();
+        renderAll();
+      }
+
+      const mergedHash = await hashTextSha256(JSON.stringify(buildSyncPayloadObject()));
+      syncLastPayloadHash = remoteHash;
+      syncPrefs.lastSyncedAt = Date.now();
+      saveSyncPrefs();
+
+      if (pushIfLocalNewer && mergedHash !== remoteHash) {
+        syncBusy = false;
+        await pushSyncState(true);
+      } else {
+        syncDirty = false;
+      }
+
+      if (!silent) {
+        showToast(changed ? "☁️ 다른 기기의 최신 진행도를 불러와 병합했습니다!" : "☁️ 이미 최신 상태입니다.");
+      }
+      return true;
+    } catch (err) {
+      console.warn("Sync pull failed:", err);
+      if (!silent) showToast("동기화에 실패했습니다. 키가 올바른지 확인해 주세요.");
+      return false;
+    } finally {
+      syncBusy = false;
+      updateSyncUi();
+    }
+  }
+
+  async function connectWithSyncKey(rawKey, sessionOnly, silent = false) {
+    const cleanKey = extractSyncKey(rawKey);
+    if (!cleanKey) {
+      if (!silent) showToast("올바른 256-bit 동기화 키(32자 이상)가 아닙니다.");
+      return false;
+    }
+    try {
+      syncCreds = await deriveSyncCredentials(cleanKey, Boolean(sessionOnly));
+      storeSyncKey(cleanKey, Boolean(sessionOnly));
+      syncLastPayloadHash = "";
+      updateSyncUi();
+      return await pullAndMergeSync({ pushIfLocalNewer: true, silent });
+    } catch (err) {
+      if (!silent) showToast(err.message || "동기화 키 연결 오류");
+      return false;
+    }
+  }
+
+  async function initZeroKnowledgeSync() {
+    if (window.location.protocol === "file:") {
+      updateSyncUi();
+      return;
+    }
+
+    // 1. Check #sync=<key> QR / link fragment handoff (scrub immediately so it never stays in URL/history!)
+    if (window.location.hash && window.location.hash.startsWith("#sync=")) {
+      const hashVal = window.location.hash;
+      try {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch {}
+      const keyFromHash = extractSyncKey(hashVal);
+      if (keyFromHash) {
+        const ok = await connectWithSyncKey(keyFromHash, false, true);
+        if (ok) showToast("☁️ QR 기기 연결 완료! 진행도를 동기화했습니다.");
+        return;
+      }
+    }
+
+    // 2. Resume previously connected sync key silently
+    const stored = readStoredSyncKey();
+    if (stored) {
+      try {
+        syncCreds = await deriveSyncCredentials(stored.rawKey, stored.sessionOnly);
+        updateSyncUi();
+        await pullAndMergeSync({ pushIfLocalNewer: true, silent: true });
+      } catch {
+        syncCreds = null;
+        updateSyncUi();
+      }
+    } else {
+      updateSyncUi();
     }
   }
 
@@ -491,11 +1024,16 @@
       label.className = `check-item ${checked ? "done" : ""}`;
       label.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""} /><span>${escapeHtml(item)}</span>`;
       label.querySelector("input").addEventListener("change", (e) => {
+        const now = Date.now();
         state.checklist[dayKey][idx] = e.target.checked;
+        if (!state.checklistUpdatedAt) state.checklistUpdatedAt = {};
+        state.checklistUpdatedAt[`${dayKey}_${idx}`] = now;
         // Auto-mark day completed if all 4 missions done
         const allDone = dayData.checklist.every((_, i) => state.checklist[dayKey][i]);
         if (allDone) {
           state.completedDays[state.currentDay] = true;
+          if (!state.completedDaysUpdatedAt) state.completedDaysUpdatedAt = {};
+          state.completedDaysUpdatedAt[String(state.currentDay)] = now;
           showToast(`🎉 Day ${state.currentDay} 4개 블록 미션을 모두 완료했습니다!`);
         }
         saveState();
@@ -510,6 +1048,7 @@
     if (timerRunning) {
       clearInterval(timerInterval);
       timerRunning = false;
+      saveState();
       renderDashboard();
       showToast("타이머를 일시정지했습니다.");
     } else {
@@ -517,7 +1056,7 @@
       timerInterval = setInterval(() => {
         const secs = getBlockSecondsForDay();
         secs[state.activeBlock] = (secs[state.activeBlock] || 0) + 1;
-        if (secs[state.activeBlock] % 5 === 0) saveState();
+        if (secs[state.activeBlock] % 5 === 0) saveState({ sync: false });
         renderDashboard();
       }, 1000);
       renderDashboard();
@@ -568,6 +1107,7 @@
       rec.nextReviewAt = now + rec.intervalDays * DAY;
     }
 
+    rec.updatedAt = now;
     state.srs[id] = rec;
     saveState();
     updateHeaderStats();
@@ -867,7 +1407,7 @@
         card.querySelectorAll(".opt-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             const chosen = btn.dataset.opt;
-            state.drillResults[d.id] = { userAnswer: chosen, correct: chosen === d.answer };
+            state.drillResults[d.id] = { userAnswer: chosen, correct: chosen === d.answer, updatedAt: Date.now() };
             saveState();
             updateHeaderStats();
             renderGrammarView();
@@ -883,7 +1423,7 @@
           if (!val) return;
           const accepted = (d.accept || [d.answer]).map(normalizeGermanAnswer);
           const ok = accepted.includes(normalizeGermanAnswer(val));
-          state.drillResults[d.id] = { userAnswer: val, correct: ok };
+          state.drillResults[d.id] = { userAnswer: val, correct: ok, updatedAt: Date.now() };
           saveState();
           updateHeaderStats();
           renderGrammarView();
@@ -1006,6 +1546,8 @@
       box.querySelectorAll(".opt-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.readingQuiz[qKey] = Number(btn.dataset.oidx);
+          if (!state.readingQuizUpdatedAt) state.readingQuizUpdatedAt = {};
+          state.readingQuizUpdatedAt[qKey] = Date.now();
           saveState();
           renderReadingView();
         });
@@ -1110,7 +1652,10 @@
 
   function handleDraftChange() {
     const ta = document.getElementById("writingArea");
-    state.drafts[String(state.currentDay)] = ta.value;
+    const k = String(state.currentDay);
+    state.drafts[k] = ta.value;
+    if (!state.draftUpdatedAt) state.draftUpdatedAt = {};
+    state.draftUpdatedAt[k] = Date.now();
     updateWordCount(ta.value);
     saveState();
   }
@@ -1145,6 +1690,8 @@
         `;
         card.querySelector("input").addEventListener("change", (e) => {
           state.completedDays[d.day] = e.target.checked;
+          if (!state.completedDaysUpdatedAt) state.completedDaysUpdatedAt = {};
+          state.completedDaysUpdatedAt[String(d.day)] = Date.now();
           saveState();
           updateHeaderStats();
           renderRoadmapGrid();
@@ -1215,6 +1762,109 @@
       state.theme = state.theme === "night" ? "paper" : "night";
       applyTheme();
       saveState();
+    });
+
+    // Zero-Knowledge Device Sync Modal
+    document.getElementById("syncBtn").addEventListener("click", () => {
+      document.getElementById("syncModal").style.display = "flex";
+      updateSyncUi();
+    });
+    document.getElementById("syncModalClose").addEventListener("click", () => {
+      document.getElementById("syncModal").style.display = "none";
+    });
+    document.getElementById("syncModal").addEventListener("click", (e) => {
+      if (e.target.id === "syncModal") {
+        document.getElementById("syncModal").style.display = "none";
+      }
+    });
+    document.getElementById("syncCreateBtn").addEventListener("click", async () => {
+      if (window.location.protocol === "file:") {
+        showToast("웹 주소(https://manulyori.xyz/german/)에서 열어주세요!");
+        return;
+      }
+      const sessionOnly = document.getElementById("syncSessionOnlyCheck").checked;
+      const newKey = generateSyncKey();
+      await connectWithSyncKey(newKey, sessionOnly, false);
+    });
+    document.getElementById("syncConnectBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("syncConnectInput");
+      const sessionOnly = document.getElementById("syncSessionOnlyCheck").checked;
+      const ok = await connectWithSyncKey(inp.value, sessionOnly, false);
+      if (ok) inp.value = "";
+    });
+    document.getElementById("syncToggleKeyVis").addEventListener("click", () => {
+      const inp = document.getElementById("syncActiveKeyInput");
+      const btn = document.getElementById("syncToggleKeyVis");
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "숨기기";
+      } else {
+        inp.type = "password";
+        btn.textContent = "보기";
+      }
+    });
+    document.getElementById("syncCopyKeyBtn").addEventListener("click", () => {
+      if (!syncCreds) return;
+      copyText(syncCreds.rawKey, "동기화 키를 복사했습니다! 안전한 메모장에 보관해 두세요.");
+    });
+    document.getElementById("syncCopyLinkBtn").addEventListener("click", () => {
+      if (!syncCreds) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}#sync=${syncCreds.rawKey}`;
+      copyText(shareUrl, "원클릭 연결 링크를 복사했습니다! 다른 기기 브라우저에서 열어주세요.");
+    });
+    document.getElementById("syncIncludeDraftsCheck").addEventListener("change", (e) => {
+      syncPrefs.includeDrafts = e.target.checked;
+      saveSyncPrefs();
+      pushSyncState(true);
+    });
+    document.getElementById("syncNowBtn").addEventListener("click", () => {
+      pullAndMergeSync({ pushIfLocalNewer: true, silent: false });
+    });
+    document.getElementById("syncDisconnectBtn").addEventListener("click", () => {
+      clearTimeout(syncDebounceTimer);
+      syncCreds = null;
+      syncLastPayloadHash = "";
+      storeSyncKey("", false);
+      updateSyncUi();
+      showToast("이 기기의 동기화 연결을 해제했습니다 (서버 데이터는 유지됨).");
+    });
+    document.getElementById("syncDeleteServerBtn").addEventListener("click", async () => {
+      if (!syncCreds) return;
+      if (!window.confirm("서버(Cloudflare D1)에 저장된 암호화 진행도를 영구 삭제할까요?\n(이 기기의 로컬 진행도는 그대로 남습니다.)")) {
+        return;
+      }
+      try {
+        const res = await fetch(`api/sync/${syncCreds.slotId}`, {
+          method: "DELETE",
+          headers: { "X-Sync-Auth": syncCreds.authToken }
+        });
+        if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
+        clearTimeout(syncDebounceTimer);
+        syncCreds = null;
+        syncLastPayloadHash = "";
+        syncPrefs.lastSyncedAt = 0;
+        saveSyncPrefs();
+        storeSyncKey("", false);
+        updateSyncUi();
+        showToast("🗑 서버의 암호화 진행도를 영구 삭제했습니다.");
+      } catch {
+        showToast("서버 삭제 요청에 실패했습니다.");
+      }
+    });
+
+    // Auto-flush on page hide & auto-pull when returning to tab/phone
+    document.addEventListener("visibilitychange", () => {
+      if (!syncCreds || window.location.protocol === "file:") return;
+      if (document.visibilityState === "hidden") {
+        if (syncDirty || timerRunning) {
+          clearTimeout(syncDebounceTimer);
+          pushSyncState(false, true);
+        }
+      } else if (document.visibilityState === "visible") {
+        if (Date.now() - syncLastPullAt > 15000) {
+          pullAndMergeSync({ pushIfLocalNewer: true, silent: true });
+        }
+      }
     });
 
     // Timer controls
@@ -1435,5 +2085,6 @@
     bindEvents();
     renderAll();
     refreshServerTtsChip();
+    initZeroKnowledgeSync();
   })();
 })();

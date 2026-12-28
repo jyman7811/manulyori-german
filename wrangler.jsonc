@@ -14,6 +14,14 @@
       "id": "a0b4901ef5734874b2f7d96103509350"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "SYNC_DB",
+      "database_name": "manulyori-german-sync",
+      "database_id": "3740d684-af23-4976-8e2a-4ef3e4a7e23e",
+      "migrations_dir": "migrations"
+    }
+  ],
   "vars": {
     "TTS_MODEL": "elevenlabs/eleven-v4",
     "TTS_VOICE": "DEZHhPbmb8LVZmWufkCh",

@@ -19,6 +19,73 @@ function createMockKV() {
   };
 }
 
+function createMockD1() {
+  const rows = new Map();
+  return {
+    _rows: rows,
+    prepare(sql) {
+      let args = [];
+      return {
+        bind(...params) {
+          args = params;
+          return this;
+        },
+        async first() {
+          if (sql.startsWith("SELECT")) {
+            const [slotId, writeTokenHash] = args;
+            const row = rows.get(slotId);
+            if (!row || row.write_token_hash !== writeTokenHash) return null;
+            return { ...row };
+          }
+          return null;
+        },
+        async run() {
+          if (sql.startsWith("CREATE TABLE")) {
+            return { success: true, meta: { changes: 0 } };
+          }
+          if (sql.startsWith("INSERT INTO sync_slots")) {
+            const [slotId, writeTokenHash, iv, ciphertext, updatedAt, expiresAt] = args;
+            const existing = rows.get(slotId);
+            if (!existing) {
+              rows.set(slotId, {
+                slot_id: slotId,
+                write_token_hash: writeTokenHash,
+                iv,
+                ciphertext,
+                updated_at: updatedAt,
+                expires_at: expiresAt,
+              });
+              return { success: true, meta: { changes: 1 } };
+            }
+            // Enforce WHERE sync_slots.write_token_hash = excluded.write_token_hash
+            if (existing.write_token_hash !== writeTokenHash) {
+              return { success: true, meta: { changes: 0 } };
+            }
+            rows.set(slotId, {
+              ...existing,
+              iv,
+              ciphertext,
+              updated_at: updatedAt,
+              expires_at: expiresAt,
+            });
+            return { success: true, meta: { changes: 1 } };
+          }
+          if (sql.startsWith("DELETE FROM sync_slots")) {
+            const [slotId, writeTokenHash] = args;
+            const existing = rows.get(slotId);
+            if (!existing || existing.write_token_hash !== writeTokenHash) {
+              return { success: true, meta: { changes: 0 } };
+            }
+            rows.delete(slotId);
+            return { success: true, meta: { changes: 1 } };
+          }
+          return { success: true, meta: { changes: 0 } };
+        },
+      };
+    },
+  };
+}
+
 function createMockCtx() {
   const pending = [];
   return {
@@ -129,7 +196,6 @@ test("/german/api/tts fetches OpenRouter on miss, caches in KV, and serves 206 R
   };
 
   try {
-    // 1. First request -> MISS
     const r1 = await worker.fetch(
       new Request("https://manulyori.xyz/german/api/tts?text=Wie%20geht%20es%20dir%3F"),
       env,
@@ -143,7 +209,6 @@ test("/german/api/tts fetches OpenRouter on miss, caches in KV, and serves 206 R
 
     await ctx.flush();
 
-    // 2. Status reflects cached item and usage
     const statusRes = await worker.fetch(
       new Request("https://manulyori.xyz/german/api/tts/status"),
       env,
@@ -155,7 +220,6 @@ test("/german/api/tts fetches OpenRouter on miss, caches in KV, and serves 206 R
     assert.equal(status.cachedCount, 1);
     assert.ok(status.totalChars > 0);
 
-    // 3. Second request with Range header (iOS Safari style) -> HIT-KV + 206 Partial Content
     const r2 = await worker.fetch(
       new Request("https://manulyori.xyz/german/api/tts?text=Wie%20geht%20es%20dir%3F", {
         headers: { Range: "bytes=0-3" },
@@ -207,4 +271,135 @@ test("/german/api/tts masks upstream OpenRouter error details on 502", async () 
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test("/german/api/sync supports PUT/GET/DELETE and blocks slot hijacking with 403", async () => {
+  const db = createMockD1();
+  const ctx = createMockCtx();
+  const env = createBaseEnv({ SYNC_DB: db });
+
+  const slotId = "a".repeat(64);
+  const ownerAuth = "1".repeat(64);
+  const attackerAuth = "2".repeat(64);
+  const validIv = "ABCDEFGHIJKLMNOP"; // 16-char Base64 (12 bytes)
+  const validCt1 = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldY"; // 32-char Base64
+  const validCt2 = "WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVk="; // 32-char Base64
+
+  // 1. Owner creates slot -> 200
+  const put1 = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Sync-Auth": ownerAuth },
+      body: JSON.stringify({ iv: validIv, ciphertext: validCt1 }),
+    }),
+    env,
+    ctx
+  );
+  assert.equal(put1.status, 200);
+
+  // 2. Attacker with same slotId but different auth token tries to overwrite -> 403 Forbidden!
+  const hijack = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Sync-Auth": attackerAuth },
+      body: JSON.stringify({ iv: validIv, ciphertext: validCt2 }),
+    }),
+    env,
+    ctx
+  );
+  assert.equal(hijack.status, 403);
+
+  // 3. Attacker GET -> 404 (no enumeration)
+  const badGet = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "GET",
+      headers: { "X-Sync-Auth": attackerAuth },
+    }),
+    env,
+    ctx
+  );
+  assert.equal(badGet.status, 404);
+
+  // 4. Owner GET still sees original untouched ciphertext!
+  const okGet = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "GET",
+      headers: { "X-Sync-Auth": ownerAuth },
+    }),
+    env,
+    ctx
+  );
+  assert.equal(okGet.status, 200);
+  const getJson = await okGet.json();
+  assert.equal(getJson.ciphertext, validCt1);
+
+  // 5. Attacker DELETE -> 404 (cannot delete owner's slot)
+  const badDel = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "DELETE",
+      headers: { "X-Sync-Auth": attackerAuth },
+    }),
+    env,
+    ctx
+  );
+  assert.equal(badDel.status, 404);
+
+  // 6. Owner DELETE -> 200 and slot removed
+  const okDel = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "DELETE",
+      headers: { "X-Sync-Auth": ownerAuth },
+    }),
+    env,
+    ctx
+  );
+  assert.equal(okDel.status, 200);
+  assert.equal(db._rows.size, 0);
+});
+
+test("/german/api/sync rejects oversized payloads (413), JS array coercion (400), and invalid slotId (400)", async () => {
+  const db = createMockD1();
+  const ctx = createMockCtx();
+  const env = createBaseEnv({ SYNC_DB: db });
+  const slotId = "b".repeat(64);
+  const auth = "3".repeat(64);
+
+  // 1. SQLi-like slotId rejected before DB
+  const sqli = await worker.fetch(
+    new Request("https://manulyori.xyz/german/api/sync/'%20OR%201=1--", {
+      method: "GET",
+      headers: { "X-Sync-Auth": auth },
+    }),
+    env,
+    ctx
+  );
+  assert.equal(sqli.status, 400);
+
+  // 2. Array type coercion attack -> 400 (NOT 500)
+  const coercion = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Sync-Auth": auth },
+      body: JSON.stringify({
+        iv: ["ABCDEFGHIJKLMNOP"],
+        ciphertext: ["QUJDREVGR0hJSktMTU5PUFFSU1RVVldY"],
+      }),
+    }),
+    env,
+    ctx
+  );
+  assert.equal(coercion.status, 400);
+
+  // 3. Oversized body (> 128 KB) rejected pre-parse with 413
+  const hugeBody = JSON.stringify({ iv: "ABCDEFGHIJKLMNOP", ciphertext: "A".repeat(140000) });
+  const tooBig = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Sync-Auth": auth },
+      body: hugeBody,
+    }),
+    env,
+    ctx
+  );
+  assert.equal(tooBig.status, 413);
 });

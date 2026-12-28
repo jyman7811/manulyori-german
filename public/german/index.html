@@ -76,6 +76,10 @@
         </div>
         <div class="server-tts-chip" id="serverTtsChip">🔊 서버 V4 공용 캐시 연결 중…</div>
         <div class="footer-actions">
+          <button class="btn-ghost sync-btn" id="syncBtn" title="기기 간 영지식 암호화 동기화">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncBtnLabel">동기화</span>
+          </button>
           <button class="btn-ghost" id="themeToggle" title="종이 노트 / 야간 노트 전환">🌙 야간</button>
           <a class="btn-ghost github-link" href="https://github.com/jyman7811/manulyori-german" target="_blank" rel="noopener noreferrer" title="GitHub 리포지토리 보기" aria-label="GitHub 리포지토리">
             <svg class="github-icon" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
@@ -399,6 +403,7 @@
             </div>
 
             <textarea id="writingArea" rows="9" placeholder="여기에 독일어 작문을 입력하세요... (자동 저장됩니다)"></textarea>
+            <p class="muted small" style="margin-top:-6px; margin-bottom:10px;">🔒 작문 칸에는 실명·전화번호·주소 등 민감한 개인정보를 입력하지 마세요.</p>
             <div class="output-actions">
               <button class="btn btn-primary" id="copyForTutorBtn">📋 채팅 튜터 첨삭용 복사</button>
               <button class="btn btn-secondary" id="speakDraftBtn">🔊 내 작문 독일어로 듣기</button>
@@ -445,10 +450,88 @@
     </main>
   </div>
 
+  <!-- Zero-Knowledge Device Sync Modal -->
+  <div class="modal-backdrop" id="syncModal" style="display:none;">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2>☁️ 기기 간 영지식 동기화 (E2E 암호화)</h2>
+        <button class="btn-ghost btn-sm" id="syncModalClose">✕ 닫기</button>
+      </div>
+
+      <!-- Disconnected State -->
+      <div id="syncDisconnectedPane">
+        <p class="day-summary">
+          아이디·이메일·비밀번호 없이 <strong>256-bit 암호화 키</strong>만으로 노트북·폰·태블릿 진행도를 안전하게 이어서 학습합니다.
+          서버(Cloudflare D1)에는 브라우저에서 <code>AES-256-GCM</code>으로 암호화한 데이터만 저장되며, 180일 미사용 시 자동 파기됩니다.
+        </p>
+
+        <label class="toggle-inline" style="margin-bottom:14px;">
+          <input type="checkbox" id="syncSessionOnlyCheck" />
+          <span>공용 기기 모드 (이 탭을 닫으면 동기화 키 자동 삭제)</span>
+        </label>
+
+        <div class="output-actions" style="margin-bottom:16px;">
+          <button class="btn btn-primary" id="syncCreateBtn">✨ 새 동기화 시작 (256-bit 키 생성)</button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="form-group">
+          <label for="syncConnectInput">이미 다른 기기에서 생성한 동기화 키가 있나요?</label>
+          <div class="input-inline">
+            <input type="password" id="syncConnectInput" placeholder="동기화 키(43자) 또는 #sync= 링크 붙여넣기..." autocomplete="off" />
+            <button class="btn btn-secondary btn-sm" id="syncConnectBtn" type="button">🔗 연결</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connected State -->
+      <div id="syncConnectedPane" style="display:none;">
+        <div class="sync-status-banner" id="syncStatusBanner">
+          <strong id="syncStatusTitle">☁️ 동기화 연결됨 (AES-256-GCM)</strong>
+          <div class="small muted" id="syncStatusMeta">마지막 동기화 확인 중...</div>
+        </div>
+
+        <div class="sync-qr-section">
+          <div class="sync-qr-box" id="syncQrBox"></div>
+          <div class="sync-qr-info">
+            <h4>📱 폰·태블릿 1초 연결</h4>
+            <p class="small muted">
+              카메라로 QR을 스캔하면 즉시 이 기기와 동기화됩니다. QR은 외부 API 없이 브라우저 안에서 100% 오프라인 생성되며, <code>#sync=</code> 뒤 키는 서버 로그에 남지 않습니다.
+            </p>
+            <div class="output-actions" style="margin-top:8px;">
+              <button class="btn btn-secondary btn-sm" id="syncCopyLinkBtn">🔗 연결 링크 복사</button>
+              <button class="btn btn-ghost btn-sm" id="syncCopyKeyBtn">📋 키만 복사</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:14px;">
+          <label for="syncActiveKeyInput">내 동기화 키 (모든 기기 캐시 삭제 시 복구용 — 메모장에 보관 권장)</label>
+          <div class="input-inline">
+            <input type="password" id="syncActiveKeyInput" readonly />
+            <button class="btn-ghost btn-sm" id="syncToggleKeyVis" type="button">보기</button>
+          </div>
+        </div>
+
+        <label class="toggle-inline" style="margin-bottom:14px;">
+          <input type="checkbox" id="syncIncludeDraftsCheck" checked />
+          <span>작문 초안(drafts)도 암호화하여 동기화 포함</span>
+        </label>
+
+        <div class="output-actions">
+          <button class="btn btn-primary btn-sm" id="syncNowBtn">🔄 지금 동기화</button>
+          <button class="btn btn-secondary btn-sm" id="syncDisconnectBtn">🔌 이 기기만 해제</button>
+          <button class="btn btn-ghost btn-sm sync-danger-btn" id="syncDeleteServerBtn">🗑 서버 데이터 영구 삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- Roadmap & App Script (Day packs are auto-discovered dynamically via /api/days!) -->
+  <!-- Offline QR Encoder, Roadmap & App Script -->
+  <script src="qr.js"></script>
   <script src="data/roadmap.js"></script>
   <script src="app.js"></script>
 </body>

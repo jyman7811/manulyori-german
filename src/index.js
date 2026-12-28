@@ -4,6 +4,39 @@ const STATS_KEY = "stats:tts";
 const MAX_TTS_LENGTH = 800;
 const CACHE_ORIGIN = "https://tts-cache.internal";
 
+// Zero-knowledge D1 Sync constraints
+const MAX_SYNC_BODY_BYTES = 131072; // 128 KB hard cap enforced BEFORE JSON parse
+const MAX_CIPHERTEXT_LEN = 100000; // 100 KB Base64 ciphertext cap
+const SYNC_TTL_MS = 180 * 24 * 60 * 60 * 1000; // 180 days auto-expiration
+const HEX64_RE = /^[a-f0-9]{64}$/;
+const IV_B64_RE = /^[A-Za-z0-9+/]{16}$/; // Exact 12-byte AES-GCM IV in Base64
+const CIPHERTEXT_B64_RE = /^[A-Za-z0-9+/]+={0,2}$/; // Linear-time, zero backtracking
+
+const SQL_CREATE_SYNC_TABLE =
+  "CREATE TABLE IF NOT EXISTS sync_slots (" +
+  "slot_id TEXT PRIMARY KEY, " +
+  "write_token_hash TEXT NOT NULL, " +
+  "iv TEXT NOT NULL, " +
+  "ciphertext TEXT NOT NULL, " +
+  "updated_at INTEGER NOT NULL, " +
+  "expires_at INTEGER NOT NULL)";
+
+const SQL_SELECT_SYNC =
+  "SELECT iv, ciphertext, updated_at, expires_at FROM sync_slots WHERE slot_id = ? AND write_token_hash = ?";
+
+const SQL_UPSERT_SYNC =
+  "INSERT INTO sync_slots (slot_id, write_token_hash, iv, ciphertext, updated_at, expires_at) " +
+  "VALUES (?, ?, ?, ?, ?, ?) " +
+  "ON CONFLICT(slot_id) DO UPDATE SET " +
+  "iv = excluded.iv, " +
+  "ciphertext = excluded.ciphertext, " +
+  "updated_at = excluded.updated_at, " +
+  "expires_at = excluded.expires_at " +
+  "WHERE sync_slots.write_token_hash = excluded.write_token_hash";
+
+const SQL_DELETE_SYNC =
+  "DELETE FROM sync_slots WHERE slot_id = ? AND write_token_hash = ?";
+
 function parseBool(val, fallback) {
   if (val === undefined || val === null || val === "") return fallback;
   return String(val).toLowerCase() === "true";
@@ -13,6 +46,35 @@ function parseNum(val, fallback) {
   if (val === undefined || val === null || val === "") return fallback;
   const n = Number(val);
   return Number.isFinite(n) ? n : fallback;
+}
+
+function isHex64(val) {
+  return typeof val === "string" && val.length === 64 && HEX64_RE.test(val);
+}
+
+function isValidIv(val) {
+  return typeof val === "string" && val.length === 16 && IV_B64_RE.test(val);
+}
+
+function isValidCiphertext(val) {
+  return (
+    typeof val === "string" &&
+    val.length >= 24 &&
+    val.length <= MAX_CIPHERTEXT_LEN &&
+    val.length % 4 === 0 &&
+    CIPHERTEXT_B64_RE.test(val)
+  );
+}
+
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }
 
 function getTtsConfig(env) {
@@ -214,14 +276,7 @@ async function fetchFromOpenRouter(inputText, cfg) {
 }
 
 async function handleDaysList() {
-  return new Response(JSON.stringify(daysManifest), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return jsonResponse(daysManifest, 200);
 }
 
 async function handleTtsStatus(env) {
@@ -235,18 +290,12 @@ async function handleTtsStatus(env) {
     style: Number(cfg.style.toFixed(2)),
     emotionTags: cfg.useEmotionTags,
     cacheBackend: env.TTS_CACHE ? "kv" : "edge-cache",
+    syncEnabled: Boolean(env.SYNC_DB),
     cachedCount: stats.cachedCount,
     totalChars: stats.totalChars,
     totalCostUsd: Number(stats.totalCostUsd.toFixed(4)),
   };
-  return new Response(JSON.stringify(body), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return jsonResponse(body, 200);
 }
 
 async function handleTts(request, env, ctx) {
@@ -257,19 +306,22 @@ async function handleTts(request, env, ctx) {
   if (request.method === "GET" || request.method === "HEAD") {
     rawText = url.searchParams.get("text");
   } else if (request.method === "POST") {
-    try {
-      const json = await request.json();
-      rawText = typeof json?.text === "string" ? json.text : null;
-    } catch {
-      return new Response("Invalid JSON body", { status: 400 });
-    }
+    const parsed = await readLimitedJson(request, 8192);
+    if (!parsed.ok) return parsed.response;
+    rawText = typeof parsed.data?.text === "string" ? parsed.data.text : null;
   } else {
-    return new Response("Method Not Allowed", { status: 405 });
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: { "X-Content-Type-Options": "nosniff" },
+    });
   }
 
   const prepared = prepareTextForSpeech(rawText, cfg);
   if (!prepared) {
-    return new Response("Missing text", { status: 400 });
+    return new Response("Missing text", {
+      status: 400,
+      headers: { "X-Content-Type-Options": "nosniff" },
+    });
   }
   if (prepared.length > MAX_TTS_LENGTH) {
     return new Response("Text too long", {
@@ -311,7 +363,10 @@ async function handleTts(request, env, ctx) {
 
   // Cache MISS -> generate via OpenRouter
   if (!cfg.apiKey) {
-    return new Response("Server OpenRouter API key missing", { status: 500 });
+    return new Response("Server OpenRouter API key missing", {
+      status: 500,
+      headers: { "X-Content-Type-Options": "nosniff" },
+    });
   }
 
   let audioBuffer;
@@ -350,6 +405,175 @@ async function handleTts(request, env, ctx) {
   return buildAudioResponse(audioBuffer, request, "MISS");
 }
 
+// ---- Hardened Pre-Parse Streamed JSON Body Reader ----
+async function readLimitedJson(request, maxBytes) {
+  const clHeader = request.headers.get("Content-Length");
+  if (clHeader !== null) {
+    const declaredLen = Number(clHeader);
+    if (!Number.isFinite(declaredLen) || declaredLen < 0) {
+      return { ok: false, response: jsonResponse({ error: "Invalid Content-Length" }, 400) };
+    }
+    if (declaredLen > maxBytes) {
+      return { ok: false, response: jsonResponse({ error: "Payload too large" }, 413) };
+    }
+  }
+
+  if (!request.body) {
+    return { ok: false, response: jsonResponse({ error: "Empty body" }, 400) };
+  }
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try {
+          await reader.cancel();
+        } catch {}
+        return { ok: false, response: jsonResponse({ error: "Payload too large" }, 413) };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, response: jsonResponse({ error: "Failed to read body" }, 400) };
+  }
+
+  const combined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(combined);
+    const data = JSON.parse(text);
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return { ok: false, response: jsonResponse({ error: "Expected JSON object" }, 400) };
+    }
+    return { ok: true, data };
+  } catch {
+    return { ok: false, response: jsonResponse({ error: "Invalid JSON" }, 400) };
+  }
+}
+
+// Zero steady-state overhead: runs CREATE TABLE only if a fresh DB hasn't been migrated yet
+async function runSyncDb(env, opFn) {
+  try {
+    return await opFn();
+  } catch (err) {
+    const msg = String(err?.message || err || "");
+    if (/no such table:\s*sync_slots/i.test(msg)) {
+      await env.SYNC_DB.prepare(SQL_CREATE_SYNC_TABLE).run();
+      return await opFn();
+    }
+    throw err;
+  }
+}
+
+// ---- Zero-Knowledge D1 Sync API (/german/api/sync/:slotId) ----
+async function handleSync(request, env, ctx, slotId) {
+  if (!env.SYNC_DB) {
+    return jsonResponse({ error: "Sync storage not configured" }, 503);
+  }
+
+  // Strict type + 64-hex validation before touching D1
+  if (!isHex64(slotId)) {
+    return jsonResponse({ error: "Invalid slot ID" }, 400);
+  }
+
+  const authToken = request.headers.get("X-Sync-Auth");
+  if (!isHex64(authToken)) {
+    return jsonResponse({ error: "Missing or invalid sync auth header" }, 401);
+  }
+
+  // Server re-hashes authToken before storing/querying so raw token never hits D1
+  const writeTokenHash = await sha256Hex(`write-hash:${authToken}`);
+  const method = request.method.toUpperCase();
+
+  try {
+    if (method === "GET") {
+      const row = await runSyncDb(env, () =>
+        env.SYNC_DB.prepare(SQL_SELECT_SYNC).bind(slotId, writeTokenHash).first()
+      );
+      if (!row) {
+        return jsonResponse({ error: "Not found" }, 404);
+      }
+      if (Number(row.expires_at) < Date.now()) {
+        ctx.waitUntil(
+          env.SYNC_DB.prepare(SQL_DELETE_SYNC)
+            .bind(slotId, writeTokenHash)
+            .run()
+            .catch(() => {})
+        );
+        return jsonResponse({ error: "Not found" }, 404);
+      }
+      return jsonResponse(
+        {
+          ok: true,
+          iv: row.iv,
+          ciphertext: row.ciphertext,
+          updatedAt: Number(row.updated_at),
+          expiresAt: Number(row.expires_at),
+        },
+        200
+      );
+    }
+
+    if (method === "PUT") {
+      const parsed = await readLimitedJson(request, MAX_SYNC_BODY_BYTES);
+      if (!parsed.ok) return parsed.response;
+
+      const { iv, ciphertext } = parsed.data;
+      if (!isValidIv(iv) || !isValidCiphertext(ciphertext)) {
+        return jsonResponse({ error: "Invalid encrypted payload" }, 400);
+      }
+
+      const now = Date.now();
+      const expiresAt = now + SYNC_TTL_MS;
+
+      const result = await runSyncDb(env, () =>
+        env.SYNC_DB.prepare(SQL_UPSERT_SYNC)
+          .bind(slotId, writeTokenHash, iv, ciphertext, now, expiresAt)
+          .run()
+      );
+
+      // Anti-hijack guard: if slot already exists with a different write_token_hash,
+      // DO UPDATE WHERE fails and meta.changes === 0 -> reject with 403 Forbidden!
+      const changes = Number(result?.meta?.changes ?? 0);
+      if (changes === 0) {
+        return jsonResponse({ error: "Forbidden" }, 403);
+      }
+
+      return jsonResponse({ ok: true, updatedAt: now, expiresAt }, 200);
+    }
+
+    if (method === "DELETE") {
+      const result = await runSyncDb(env, () =>
+        env.SYNC_DB.prepare(SQL_DELETE_SYNC).bind(slotId, writeTokenHash).run()
+      );
+      const changes = Number(result?.meta?.changes ?? 0);
+      if (changes === 0) {
+        return jsonResponse({ error: "Not found" }, 404);
+      }
+      return jsonResponse({ ok: true, deleted: true }, 200);
+    }
+
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: { "X-Content-Type-Options": "nosniff" },
+    });
+  } catch (err) {
+    console.error("Sync DB error:", err);
+    return jsonResponse({ error: "Sync service error" }, 500);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -378,6 +602,10 @@ export default {
       }
       if (pathname === "/german/api/tts") {
         return handleTts(request, env, ctx);
+      }
+      if (pathname.startsWith("/german/api/sync/")) {
+        const slotId = pathname.slice("/german/api/sync/".length);
+        return handleSync(request, env, ctx, slotId);
       }
     }
 
