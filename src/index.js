@@ -32,7 +32,8 @@ const SQL_UPSERT_SYNC =
   "ciphertext = excluded.ciphertext, " +
   "updated_at = excluded.updated_at, " +
   "expires_at = excluded.expires_at " +
-  "WHERE sync_slots.write_token_hash = excluded.write_token_hash";
+  "WHERE sync_slots.write_token_hash = excluded.write_token_hash " +
+  "AND (? IS NULL OR sync_slots.updated_at = ?)";
 
 const SQL_DELETE_SYNC =
   "DELETE FROM sync_slots WHERE slot_id = ? AND write_token_hash = ?";
@@ -529,25 +530,51 @@ async function handleSync(request, env, ctx, slotId) {
       const parsed = await readLimitedJson(request, MAX_SYNC_BODY_BYTES);
       if (!parsed.ok) return parsed.response;
 
-      const { iv, ciphertext } = parsed.data;
+      const { iv, ciphertext, expectedUpdatedAt } = parsed.data;
       if (!isValidIv(iv) || !isValidCiphertext(ciphertext)) {
         return jsonResponse({ error: "Invalid encrypted payload" }, 400);
       }
 
-      const now = Date.now();
+      let expectedTs = null;
+      if (expectedUpdatedAt !== undefined && expectedUpdatedAt !== null) {
+        if (
+          typeof expectedUpdatedAt !== "number" ||
+          !Number.isInteger(expectedUpdatedAt) ||
+          expectedUpdatedAt < 0
+        ) {
+          return jsonResponse({ error: "Invalid expectedUpdatedAt" }, 400);
+        }
+        expectedTs = expectedUpdatedAt;
+      }
+
+      const now = expectedTs !== null ? Math.max(Date.now(), expectedTs + 1) : Date.now();
       const expiresAt = now + SYNC_TTL_MS;
 
       const result = await runSyncDb(env, () =>
         env.SYNC_DB.prepare(SQL_UPSERT_SYNC)
-          .bind(slotId, writeTokenHash, iv, ciphertext, now, expiresAt)
+          .bind(slotId, writeTokenHash, iv, ciphertext, now, expiresAt, expectedTs, expectedTs)
           .run()
       );
 
-      // Anti-hijack guard: if slot already exists with a different write_token_hash,
-      // DO UPDATE WHERE fails and meta.changes === 0 -> reject with 403 Forbidden!
+      // If meta.changes === 0, distinguish auth mismatch (403) vs optimistic-lock conflict (409)
       const changes = Number(result?.meta?.changes ?? 0);
       if (changes === 0) {
-        return jsonResponse({ error: "Forbidden" }, 403);
+        const latest = await runSyncDb(env, () =>
+          env.SYNC_DB.prepare(SQL_SELECT_SYNC).bind(slotId, writeTokenHash).first()
+        );
+        if (!latest) {
+          return jsonResponse({ error: "Forbidden" }, 403);
+        }
+        return jsonResponse(
+          {
+            error: "Conflict",
+            iv: latest.iv,
+            ciphertext: latest.ciphertext,
+            updatedAt: Number(latest.updated_at),
+            expiresAt: Number(latest.expires_at),
+          },
+          409
+        );
       }
 
       return jsonResponse({ ok: true, updatedAt: now, expiresAt }, 200);

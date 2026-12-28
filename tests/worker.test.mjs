@@ -44,7 +44,7 @@ function createMockD1() {
             return { success: true, meta: { changes: 0 } };
           }
           if (sql.startsWith("INSERT INTO sync_slots")) {
-            const [slotId, writeTokenHash, iv, ciphertext, updatedAt, expiresAt] = args;
+            const [slotId, writeTokenHash, iv, ciphertext, updatedAt, expiresAt, expectedTs] = args;
             const existing = rows.get(slotId);
             if (!existing) {
               rows.set(slotId, {
@@ -58,7 +58,11 @@ function createMockD1() {
               return { success: true, meta: { changes: 1 } };
             }
             // Enforce WHERE sync_slots.write_token_hash = excluded.write_token_hash
+            // AND (? IS NULL OR sync_slots.updated_at = ?)
             if (existing.write_token_hash !== writeTokenHash) {
+              return { success: true, meta: { changes: 0 } };
+            }
+            if (expectedTs !== null && expectedTs !== undefined && existing.updated_at !== expectedTs) {
               return { success: true, meta: { changes: 0 } };
             }
             rows.set(slotId, {
@@ -332,6 +336,34 @@ test("/german/api/sync supports PUT/GET/DELETE and blocks slot hijacking with 40
   assert.equal(okGet.status, 200);
   const getJson = await okGet.json();
   assert.equal(getJson.ciphertext, validCt1);
+
+  // 4b. Stale expectedUpdatedAt returns 409 Conflict with latest ciphertext (prevents cross-device overwrite)
+  const stalePut = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Sync-Auth": ownerAuth },
+      body: JSON.stringify({ iv: validIv, ciphertext: validCt2, expectedUpdatedAt: getJson.updatedAt - 1 }),
+    }),
+    env,
+    ctx
+  );
+  assert.equal(stalePut.status, 409);
+  const conflictJson = await stalePut.json();
+  assert.equal(conflictJson.ciphertext, validCt1);
+
+  // 4c. Matching expectedUpdatedAt succeeds with 200 and strictly increases updatedAt
+  const casPut = await worker.fetch(
+    new Request(`https://manulyori.xyz/german/api/sync/${slotId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Sync-Auth": ownerAuth },
+      body: JSON.stringify({ iv: validIv, ciphertext: validCt2, expectedUpdatedAt: getJson.updatedAt }),
+    }),
+    env,
+    ctx
+  );
+  assert.equal(casPut.status, 200);
+  const casJson = await casPut.json();
+  assert.ok(casJson.updatedAt > getJson.updatedAt);
 
   // 5. Attacker DELETE -> 404 (cannot delete owner's slot)
   const badDel = await worker.fetch(

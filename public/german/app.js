@@ -11,6 +11,7 @@
   const defaultState = {
     theme: "paper",
     currentDay: 1,
+    currentDayUpdatedAt: 0,
     startDate: new Date().toISOString().slice(0, 10),
     activeBlock: "vocab",
     blockSeconds: {},
@@ -37,9 +38,13 @@
   let syncPrefs = loadSyncPrefs();
   let syncDebounceTimer = null;
   let syncLastPayloadHash = "";
+  let syncServerUpdatedAt = null; // CAS optimistic concurrency version from D1
+  let syncInitialized = false;
   let syncLastPullAt = 0;
   let syncBusy = false;
   let syncDirty = false;
+  let syncError = "";
+  let syncOpChain = Promise.resolve();
 
   // Vocab UI state
   let vocabQueue = [];
@@ -85,7 +90,8 @@
     }
     if (opts.sync !== false) {
       syncDirty = true;
-      scheduleSyncPush();
+      updateSyncUi();
+      scheduleSyncPush(typeof opts.delayMs === "number" ? opts.delayMs : 500);
     }
   }
 
@@ -209,6 +215,7 @@
       v: 1,
       theme: state.theme,
       currentDay: state.currentDay,
+      currentDayUpdatedAt: Number(state.currentDayUpdatedAt || 0),
       startDate: state.startDate,
       activeBlock: state.activeBlock,
       blockSeconds: state.blockSeconds || {},
@@ -268,7 +275,8 @@
       }
     }
 
-    // 2. SRS cards: prefer newer updatedAt (fallback: higher reps or nextReviewAt)
+    // 2. SRS cards: NEVER compare updatedAt against future nextReviewAt!
+    // Cards with a real updatedAt always supersede legacy un-timestamped cards.
     const rSrs = remote.srs || {};
     for (const id of Object.keys(rSrs)) {
       const rv = rSrs[id];
@@ -278,9 +286,21 @@
         local.srs[id] = rv;
         changed = true;
       } else {
-        const rTs = Number(rv.updatedAt || rv.nextReviewAt || 0);
-        const lTs = Number(lv.updatedAt || lv.nextReviewAt || 0);
-        if (rTs > lTs || (rTs === lTs && Number(rv.reps || 0) > Number(lv.reps || 0))) {
+        const rTs = Number(rv.updatedAt || 0);
+        const lTs = Number(lv.updatedAt || 0);
+        let takeRemote = false;
+        if (rTs > 0 && lTs > 0) {
+          takeRemote = rTs > lTs || (rTs === lTs && Number(rv.reps || 0) > Number(lv.reps || 0));
+        } else if (rTs > 0 && lTs === 0) {
+          takeRemote = true;
+        } else if (rTs === 0 && lTs === 0) {
+          const rReps = Number(rv.reps || 0);
+          const lReps = Number(lv.reps || 0);
+          takeRemote =
+            rReps > lReps ||
+            (rReps === lReps && Number(rv.nextReviewAt || 0) > Number(lv.nextReviewAt || 0));
+        }
+        if (takeRemote) {
           local.srs[id] = rv;
           changed = true;
         }
@@ -377,6 +397,16 @@
       changed = true;
     }
 
+    // 9. Current Day: follow the most recent explicit day switch
+    const rDay = Number(remote.currentDay || 0);
+    const rDayTs = Number(remote.currentDayUpdatedAt || 0);
+    const lDayTs = Number(local.currentDayUpdatedAt || 0);
+    if (rDay && availableDays.includes(rDay) && rDayTs > lDayTs) {
+      if (local.currentDay !== rDay) changed = true;
+      local.currentDay = rDay;
+      local.currentDayUpdatedAt = rDayTs;
+    }
+
     return changed;
   }
 
@@ -384,10 +414,22 @@
     const dot = document.getElementById("syncDot");
     const label = document.getElementById("syncBtnLabel");
     if (dot) {
-      dot.className = "sync-dot" + (syncBusy ? " busy" : syncCreds ? " on" : "");
+      const cls = syncBusy
+        ? " busy"
+        : syncError
+        ? " error"
+        : syncCreds && syncDirty
+        ? " pending"
+        : syncCreds
+        ? " on"
+        : "";
+      dot.className = "sync-dot" + cls;
     }
     if (label) {
-      label.textContent = syncCreds ? "동기화됨" : "동기화";
+      if (!syncCreds) label.textContent = "동기화";
+      else if (syncBusy || syncDirty) label.textContent = "저장 중…";
+      else if (syncError) label.textContent = "동기화 오류";
+      else label.textContent = "동기화됨";
     }
 
     const modal = document.getElementById("syncModal");
@@ -403,7 +445,9 @@
 
       const metaEl = document.getElementById("syncStatusMeta");
       const modeLabel = syncCreds.sessionOnly ? "공용 기기(세션 전용)" : "이 기기 기억됨";
-      if (syncPrefs.lastSyncedAt) {
+      if (syncError) {
+        metaEl.textContent = `⚠ 마지막 동기화 실패 (${syncError}) · '지금 동기화'로 재시도하세요`;
+      } else if (syncPrefs.lastSyncedAt) {
         const d = new Date(syncPrefs.lastSyncedAt);
         const hh = String(d.getHours()).padStart(2, "0");
         const mm = String(d.getMinutes()).padStart(2, "0");
@@ -428,22 +472,56 @@
     }
   }
 
-  function scheduleSyncPush() {
+  function enqueueSyncOp(fn) {
+    const next = syncOpChain.then(fn, fn);
+    syncOpChain = next.catch(() => {});
+    return next;
+  }
+
+  function scheduleSyncPush(delayMs = 500) {
     if (!syncCreds || window.location.protocol === "file:") return;
     clearTimeout(syncDebounceTimer);
     syncDebounceTimer = setTimeout(() => {
       pushSyncState(false);
-    }, 4000);
+    }, delayMs);
   }
 
-  async function pushSyncState(force = false, keepalive = false) {
+  async function applyRemoteBlobAndMerge(iv, ciphertext, serverUpdatedAt) {
+    const remoteObj = await decryptPayload(iv, ciphertext, syncCreds.aesKey);
+    const remoteHash = await hashTextSha256(JSON.stringify(remoteObj));
+    const changed = mergeProgressStates(state, remoteObj);
+    if (typeof serverUpdatedAt === "number" && Number.isFinite(serverUpdatedAt)) {
+      syncServerUpdatedAt = serverUpdatedAt;
+    }
+
+    if (changed) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      applyTheme();
+      syncDayControls();
+      renderAll();
+    }
+
+    return { remoteHash, changed };
+  }
+
+  async function doPushSyncState(force = false, keepalive = false, retryDepth = 0) {
     if (!syncCreds || window.location.protocol === "file:") return false;
+
+    // Never blind-overwrite before initial pull completes
+    if (!syncInitialized && !keepalive) {
+      await doPullAndMergeSync({ pushIfLocalNewer: false, silent: true });
+    }
+
     try {
       const payloadObj = buildSyncPayloadObject();
       const canonical = JSON.stringify(payloadObj);
       const payloadHash = await hashTextSha256(canonical);
       if (!force && payloadHash === syncLastPayloadHash) {
         syncDirty = false;
+        syncError = "";
+        updateSyncUi();
         return true;
       }
 
@@ -451,7 +529,9 @@
       updateSyncUi();
 
       const encrypted = await encryptPayload(payloadObj, syncCreds.aesKey);
-      const bodyStr = JSON.stringify(encrypted);
+      if (syncServerUpdatedAt !== null) {
+        encrypted.expectedUpdatedAt = syncServerUpdatedAt;
+      }
       const res = await fetch(`api/sync/${syncCreds.slotId}`, {
         method: "PUT",
         keepalive,
@@ -459,24 +539,47 @@
           "Content-Type": "application/json",
           "X-Sync-Auth": syncCreds.authToken
         },
-        body: bodyStr
+        body: JSON.stringify(encrypted)
       });
 
       if (res.status === 403) {
+        syncError = "인증 거부(403)";
         showToast("동기화 키 인증이 거부되었습니다(403).");
         return false;
       }
+
+      // CAS conflict: another device updated the server since our last sync -> merge & retry once!
+      if (res.status === 409) {
+        const conflict = await res.json().catch(() => null);
+        if (conflict && conflict.iv && conflict.ciphertext && retryDepth < 2) {
+          await applyRemoteBlobAndMerge(conflict.iv, conflict.ciphertext, Number(conflict.updatedAt));
+          syncBusy = false;
+          return await doPushSyncState(true, keepalive, retryDepth + 1);
+        }
+        throw new Error("HTTP 409 Conflict");
+      }
+
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
 
+      const okData = await res.json().catch(() => ({}));
+      if (typeof okData.updatedAt === "number" && Number.isFinite(okData.updatedAt)) {
+        syncServerUpdatedAt = okData.updatedAt;
+      }
+      syncInitialized = true;
       syncLastPayloadHash = payloadHash;
       syncDirty = false;
+      syncError = "";
       syncPrefs.lastSyncedAt = Date.now();
       saveSyncPrefs();
       return true;
     } catch (err) {
       console.warn("Sync push failed:", err);
+      syncError = err?.message || "네트워크 오류";
+      if (!keepalive) {
+        showToast("⚠ 클라우드 동기화 저장 실패 — 잠시 후 다시 시도해 주세요.");
+      }
       return false;
     } finally {
       syncBusy = false;
@@ -484,7 +587,16 @@
     }
   }
 
-  async function pullAndMergeSync({ pushIfLocalNewer = true, silent = false } = {}) {
+  function pushSyncState(force = false, keepalive = false) {
+    if (!syncCreds || window.location.protocol === "file:") return Promise.resolve(false);
+    // For pagehide/keepalive, fire immediately without waiting in queue
+    if (keepalive) {
+      return doPushSyncState(force, true, 0);
+    }
+    return enqueueSyncOp(() => doPushSyncState(force, false, 0));
+  }
+
+  async function doPullAndMergeSync({ pushIfLocalNewer = true, silent = false } = {}) {
     if (!syncCreds || window.location.protocol === "file:") return false;
     syncLastPullAt = Date.now();
     syncBusy = true;
@@ -499,8 +611,10 @@
 
       if (res.status === 404) {
         // Brand-new slot on server -> push our current local progress
+        syncServerUpdatedAt = null;
+        syncInitialized = true;
         syncBusy = false;
-        const ok = await pushSyncState(true);
+        const ok = await doPushSyncState(true, false, 0);
         if (!silent && ok) showToast("☁️ 새 암호화 슬롯에 진행도를 저장했습니다!");
         return ok;
       }
@@ -510,19 +624,14 @@
       }
 
       const data = await res.json();
-      const remoteObj = await decryptPayload(data.iv, data.ciphertext, syncCreds.aesKey);
-      const remoteHash = await hashTextSha256(JSON.stringify(remoteObj));
-      const changed = mergeProgressStates(state, remoteObj);
+      const { remoteHash, changed } = await applyRemoteBlobAndMerge(
+        data.iv,
+        data.ciphertext,
+        Number(data.updatedAt)
+      );
 
-      if (changed) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {}
-        applyTheme();
-        syncDayControls();
-        renderAll();
-      }
-
+      syncInitialized = true;
+      syncError = "";
       const mergedHash = await hashTextSha256(JSON.stringify(buildSyncPayloadObject()));
       syncLastPayloadHash = remoteHash;
       syncPrefs.lastSyncedAt = Date.now();
@@ -530,7 +639,8 @@
 
       if (pushIfLocalNewer && mergedHash !== remoteHash) {
         syncBusy = false;
-        await pushSyncState(true);
+        const pushOk = await doPushSyncState(true, false, 0);
+        if (!pushOk) return false;
       } else {
         syncDirty = false;
       }
@@ -541,12 +651,18 @@
       return true;
     } catch (err) {
       console.warn("Sync pull failed:", err);
+      syncError = err?.message || "불러오기 실패";
       if (!silent) showToast("동기화에 실패했습니다. 키가 올바른지 확인해 주세요.");
       return false;
     } finally {
       syncBusy = false;
       updateSyncUi();
     }
+  }
+
+  function pullAndMergeSync(opts = {}) {
+    if (!syncCreds || window.location.protocol === "file:") return Promise.resolve(false);
+    return enqueueSyncOp(() => doPullAndMergeSync(opts));
   }
 
   async function connectWithSyncKey(rawKey, sessionOnly, silent = false) {
@@ -559,6 +675,9 @@
       syncCreds = await deriveSyncCredentials(cleanKey, Boolean(sessionOnly));
       storeSyncKey(cleanKey, Boolean(sessionOnly));
       syncLastPayloadHash = "";
+      syncServerUpdatedAt = null;
+      syncInitialized = false;
+      syncError = "";
       updateSyncUi();
       return await pullAndMergeSync({ pushIfLocalNewer: true, silent });
     } catch (err) {
@@ -867,6 +986,7 @@
   function selectDay(dayNum) {
     if (!availableDays.includes(dayNum)) return;
     state.currentDay = dayNum;
+    state.currentDayUpdatedAt = Date.now();
     currentReadingIdx = 0;
     stopGermanSpeech();
     saveState();
@@ -1071,6 +1191,11 @@
 
   function isDue(id) {
     const rec = getSrs(id);
+    // Keep short-interval "Again (1m)" / "Hard (10m)" cards in the active due pool
+    // so dueBadge & flashcard queue stay identical before and after refresh across devices.
+    if ((rec.lastRating === 1 || rec.lastRating === 2) && rec.nextReviewAt <= Date.now() + 10 * 60 * 1000) {
+      return true;
+    }
     return rec.nextReviewAt <= Date.now();
   }
 
@@ -1657,7 +1782,7 @@
     if (!state.draftUpdatedAt) state.draftUpdatedAt = {};
     state.draftUpdatedAt[k] = Date.now();
     updateWordCount(ta.value);
-    saveState();
+    saveState({ delayMs: 1800 });
   }
 
   function renderRoadmapGrid() {
@@ -1824,6 +1949,10 @@
       clearTimeout(syncDebounceTimer);
       syncCreds = null;
       syncLastPayloadHash = "";
+      syncServerUpdatedAt = null;
+      syncInitialized = false;
+      syncDirty = false;
+      syncError = "";
       storeSyncKey("", false);
       updateSyncUi();
       showToast("이 기기의 동기화 연결을 해제했습니다 (서버 데이터는 유지됨).");
@@ -1842,6 +1971,10 @@
         clearTimeout(syncDebounceTimer);
         syncCreds = null;
         syncLastPayloadHash = "";
+        syncServerUpdatedAt = null;
+        syncInitialized = false;
+        syncDirty = false;
+        syncError = "";
         syncPrefs.lastSyncedAt = 0;
         saveSyncPrefs();
         storeSyncKey("", false);
@@ -1853,6 +1986,12 @@
     });
 
     // Auto-flush on page hide & auto-pull when returning to tab/phone
+    const maybePullOnResume = () => {
+      if (!syncCreds || window.location.protocol === "file:") return;
+      if (Date.now() - syncLastPullAt > 3000) {
+        pullAndMergeSync({ pushIfLocalNewer: true, silent: true });
+      }
+    };
     document.addEventListener("visibilitychange", () => {
       if (!syncCreds || window.location.protocol === "file:") return;
       if (document.visibilityState === "hidden") {
@@ -1861,11 +2000,10 @@
           pushSyncState(false, true);
         }
       } else if (document.visibilityState === "visible") {
-        if (Date.now() - syncLastPullAt > 15000) {
-          pullAndMergeSync({ pushIfLocalNewer: true, silent: true });
-        }
+        maybePullOnResume();
       }
     });
+    window.addEventListener("focus", maybePullOnResume);
 
     // Timer controls
     document.getElementById("timerStartPause").addEventListener("click", toggleTimer);

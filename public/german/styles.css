@@ -467,9 +467,14 @@ strong {
   background: #4ade80;
   box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
 }
+.sync-dot.pending,
 .sync-dot.busy {
   background: #facc15;
   animation: pulse 1.2s infinite;
+}
+.sync-dot.error {
+  background: #f87171;
+  box-shadow: 0 0 6px rgba(248, 113, 113, 0.75);
 }
 .sync-status-banner {
   padding: 12px 14px;
