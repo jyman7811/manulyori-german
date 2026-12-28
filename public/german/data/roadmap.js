@@ -6,7 +6,7 @@ window.DEUTSCH_ROADMAP = {
   blocks: [
     {
       id: "vocab",
-      name: "Block 1 · 어휘 & SRS",
+      name: "Block 1 · 어휘 & 복습",
       targetMinutes: 120,
       color: "#2f68c9",
       desc: "전날 어휘 복습(40분) + 신규 60~80단어 암기(80분)"
@@ -96,7 +96,7 @@ window.DEUTSCH_ROADMAP = {
     { day: 48, phase: "B2", title: "심화 주제 3: 직장·교육·경제 (찬반 토론 + 250단어 에세이)", vocabTarget: 75, resources: ["채팅 토론 롤플레이"] },
     { day: 49, phase: "B2", title: "독일어 원서 집중 독파 1 (Tschick / Der Vorleser 등 40쪽)", vocabTarget: 60, resources: ["독일어 현대 원서"] },
     { day: 50, phase: "B2", title: "독일어 원서 집중 독파 2 (40쪽 + 독일어 줄거리 요약)", vocabTarget: 60, resources: ["독일어 현대 원서"] },
-    { day: 51, phase: "B2", title: "[Week 7 복습] 4,300단어 취약 SRS 집중 + 3분 발표", vocabTarget: 0, resources: ["SRS 취약 어휘 집중"] },
+    { day: 51, phase: "B2", title: "[Week 7 복습] 4,300단어 취약 어휘 집중 + 3분 발표", vocabTarget: 0, resources: ["취약 어휘 집중 복습"] },
 
     { day: 52, phase: "B2", title: "원서 집중 독파 3 + 뉴스 2편 청취 요약", vocabTarget: 50, resources: ["원서 + Tagesschau"] },
     { day: 53, phase: "B2", title: "원서 집중 독파 4 + 뉴스 2편 청취 요약", vocabTarget: 50, resources: ["원서 + Tagesschau"] },

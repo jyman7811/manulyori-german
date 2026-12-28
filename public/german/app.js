@@ -46,10 +46,21 @@
   let syncError = "";
   let syncOpChain = Promise.resolve();
 
-  // Vocab UI state
+  // Vocab & unified Review UI state
+  let vocabSubMode = "study"; // "study" | "review" | "list"
+  let vocabStudyShowAll = false;
   let vocabQueue = [];
   let vocabIndex = 0;
   let cardFlipped = false;
+
+  let reviewMode = "due"; // "due" | "hard" | "days_all"
+  let reviewSelectedDays = new Set();
+  let reviewSelectionManual = false;
+  let reviewShuffle = true;
+  let reviewReverse = false;
+  let reviewQueue = [];
+  let reviewIndex = 0;
+  let reviewFlipped = false;
 
   // Grammar UI state
   let lastFocusedInput = null;
@@ -427,8 +438,8 @@
     }
     if (label) {
       if (!syncCreds) label.textContent = "동기화";
-      else if (syncBusy || syncDirty) label.textContent = "저장 중…";
-      else if (syncError) label.textContent = "동기화 오류";
+      else if (syncBusy || syncDirty) label.textContent = "저장 중";
+      else if (syncError) label.textContent = "재시도";
       else label.textContent = "동기화됨";
     }
 
@@ -444,15 +455,15 @@
       document.getElementById("syncIncludeDraftsCheck").checked = syncPrefs.includeDrafts;
 
       const metaEl = document.getElementById("syncStatusMeta");
-      const modeLabel = syncCreds.sessionOnly ? "공용 기기(세션 전용)" : "이 기기 기억됨";
+      const modeLabel = syncCreds.sessionOnly ? "공용 기기(창 닫으면 해제)" : "이 기기에 기억됨";
       if (syncError) {
-        metaEl.textContent = `⚠ 마지막 동기화 실패 (${syncError}) · '지금 동기화'로 재시도하세요`;
+        metaEl.textContent = `⚠ 저장에 실패했어요 · '지금 동기화'로 다시 시도해 주세요`;
       } else if (syncPrefs.lastSyncedAt) {
         const d = new Date(syncPrefs.lastSyncedAt);
         const hh = String(d.getHours()).padStart(2, "0");
         const mm = String(d.getMinutes()).padStart(2, "0");
         const ss = String(d.getSeconds()).padStart(2, "0");
-        metaEl.textContent = `마지막 동기화: ${hh}:${mm}:${ss} · ${modeLabel} · 180일 미사용 시 자동 파기`;
+        metaEl.textContent = `마지막 저장 ${hh}:${mm}:${ss} · ${modeLabel}`;
       } else {
         metaEl.textContent = `연결됨 · ${modeLabel}`;
       }
@@ -615,7 +626,7 @@
         syncInitialized = true;
         syncBusy = false;
         const ok = await doPushSyncState(true, false, 0);
-        if (!silent && ok) showToast("☁️ 새 암호화 슬롯에 진행도를 저장했습니다!");
+        if (!silent && ok) showToast("☁️ 학습 기록 동기화를 시작했습니다!");
         return ok;
       }
 
@@ -646,13 +657,13 @@
       }
 
       if (!silent) {
-        showToast(changed ? "☁️ 다른 기기의 최신 진행도를 불러와 병합했습니다!" : "☁️ 이미 최신 상태입니다.");
+        showToast(changed ? "☁️ 다른 기기의 최신 기록을 불러왔습니다!" : "☁️ 이미 최신 상태입니다.");
       }
       return true;
     } catch (err) {
       console.warn("Sync pull failed:", err);
       syncError = err?.message || "불러오기 실패";
-      if (!silent) showToast("동기화에 실패했습니다. 키가 올바른지 확인해 주세요.");
+      if (!silent) showToast("동기화에 실패했습니다. 연결 코드를 확인해 주세요.");
       return false;
     } finally {
       syncBusy = false;
@@ -668,7 +679,7 @@
   async function connectWithSyncKey(rawKey, sessionOnly, silent = false) {
     const cleanKey = extractSyncKey(rawKey);
     if (!cleanKey) {
-      if (!silent) showToast("올바른 256-bit 동기화 키(32자 이상)가 아닙니다.");
+      if (!silent) showToast("올바른 연결 코드나 링크가 아닙니다.");
       return false;
     }
     try {
@@ -803,23 +814,6 @@
     document.querySelectorAll(".sentence-row.speaking").forEach((el) => el.classList.remove("speaking"));
   }
 
-  async function refreshServerTtsChip() {
-    const el = document.getElementById("serverTtsChip");
-    if (!el) return;
-    if (window.location.protocol === "file:") {
-      el.textContent = "🔊 로컬 파일 모드 (브라우저 TTS)";
-      return;
-    }
-    try {
-      const res = await fetch("api/tts/status", { cache: "no-store" });
-      if (!res.ok) throw new Error();
-      const data = await res.json();
-      el.textContent = `🔊 V4 서버 캐시 · ${data.cachedCount}개 ($${Number(data.totalCostUsd || 0).toFixed(3)})`;
-    } catch {
-      el.textContent = "🔊 서버 오프라인 (기본 TTS 대체)";
-    }
-  }
-
   function speakGerman(text, rate = 0.95, onEnd = null) {
     const cleanText = String(text || "").trim();
     if (!cleanText) {
@@ -844,7 +838,6 @@
       if (settled) return;
       settled = true;
       if (mySession === speechSessionId) {
-        refreshServerTtsChip();
         if (onEnd) onEnd();
       }
     };
@@ -917,9 +910,7 @@
       sec.classList.toggle("active", sec.id === `view-${viewName}`);
     });
     if (viewName === "vocab") {
-      rebuildVocabQueue(false);
-      renderFlashcard();
-      renderVocabTable();
+      setVocabSubMode(vocabSubMode, false);
     } else if (viewName === "grammar") {
       renderGrammarView();
     } else if (viewName === "reading") {
@@ -987,6 +978,7 @@
     if (!availableDays.includes(dayNum)) return;
     state.currentDay = dayNum;
     state.currentDayUpdatedAt = Date.now();
+    vocabStudyShowAll = false;
     currentReadingIdx = 0;
     stopGermanSpeech();
     saveState();
@@ -1052,8 +1044,16 @@
     const mastered = allVocab.filter((v) => isMastered(v.id)).length;
     document.getElementById("masteredCountValue").textContent = `${mastered} / ${allVocab.length}`;
 
-    const dueCount = allVocab.filter((v) => isDue(v.id)).length;
-    document.getElementById("dueBadge").textContent = String(dueCount);
+    const todayDue = allVocab.filter((v) => isDue(v.id)).length;
+    const allLoaded = getAllLoadedVocab();
+    const totalReviewDue = allLoaded.filter((v) => isReviewDue(v.id)).length;
+    const otherDaysReviewDue = allLoaded.filter((v) => v._day !== state.currentDay && isReviewDue(v.id)).length;
+    document.getElementById("dueBadge").textContent = String(todayDue + otherDaysReviewDue);
+
+    const reviewTabCnt = document.getElementById("vocabReviewTabCnt");
+    if (reviewTabCnt) {
+      reviewTabCnt.textContent = `(${totalReviewDue})`;
+    }
 
     // KPI Cards
     document.getElementById("kpiRoadmap").textContent = `${completedCount} / ${ROADMAP.totalDays}일`;
@@ -1189,6 +1189,11 @@
     return state.srs[id] || { reps: 0, intervalDays: 0, ease: 2.5, nextReviewAt: 0, lastRating: 0 };
   }
 
+  function isStudied(id) {
+    const rec = state.srs[id];
+    return Boolean(rec && (rec.reps > 0 || rec.lastRating > 0 || rec.updatedAt > 0));
+  }
+
   function isDue(id) {
     const rec = getSrs(id);
     // Keep short-interval "Again (1m)" / "Hard (10m)" cards in the active due pool
@@ -1199,48 +1204,89 @@
     return rec.nextReviewAt <= Date.now();
   }
 
+  function isReviewDue(id) {
+    return isStudied(id) && isDue(id);
+  }
+
+  function isHardCard(id) {
+    const rec = state.srs[id];
+    return Boolean(rec && (rec.lastRating === 1 || rec.lastRating === 2));
+  }
+
   function isMastered(id) {
     const rec = getSrs(id);
     return rec.reps >= 2 || rec.intervalDays >= 3;
   }
 
-  function rateCard(id, rating) {
-    const rec = getSrs(id);
-    const now = Date.now();
+  function computeSrsOutcome(rec, rating, now = Date.now()) {
     const MIN = 60 * 1000;
     const DAY = 24 * 60 * 60 * 1000;
+    const next = Object.assign({ reps: 0, intervalDays: 0, ease: 2.5, nextReviewAt: 0, lastRating: 0 }, rec);
 
-    rec.lastRating = rating;
+    next.lastRating = rating;
     if (rating === 1) {
-      rec.reps = 0;
-      rec.intervalDays = 0;
-      rec.ease = Math.max(1.3, rec.ease - 0.2);
-      rec.nextReviewAt = now + 1 * MIN;
+      next.reps = 0;
+      next.intervalDays = 0;
+      next.ease = Math.max(1.3, next.ease - 0.2);
+      next.nextReviewAt = now + 1 * MIN;
     } else if (rating === 2) {
-      rec.reps = Math.max(1, rec.reps);
-      rec.intervalDays = Math.max(0.1, rec.intervalDays * 0.8);
-      rec.ease = Math.max(1.3, rec.ease - 0.1);
-      rec.nextReviewAt = now + 10 * MIN;
+      next.reps = Math.max(1, next.reps);
+      next.intervalDays = Math.max(0.1, next.intervalDays * 0.8);
+      next.ease = Math.max(1.3, next.ease - 0.1);
+      next.nextReviewAt = now + 10 * MIN;
     } else if (rating === 3) {
-      rec.reps += 1;
-      rec.intervalDays = rec.reps === 1 ? 1 : rec.reps === 2 ? 3 : Math.round(rec.intervalDays * rec.ease);
-      rec.nextReviewAt = now + rec.intervalDays * DAY;
+      next.reps += 1;
+      next.intervalDays = next.reps === 1 ? 1 : next.reps === 2 ? 3 : Math.max(1, Math.round(next.intervalDays * next.ease));
+      next.nextReviewAt = now + next.intervalDays * DAY;
     } else if (rating === 4) {
-      rec.reps += 2;
-      rec.intervalDays = rec.reps <= 2 ? 4 : Math.round(rec.intervalDays * rec.ease * 1.3);
-      rec.ease = Math.min(3.0, rec.ease + 0.15);
-      rec.nextReviewAt = now + rec.intervalDays * DAY;
+      next.reps += 2;
+      next.intervalDays = next.reps <= 2 ? 4 : Math.max(4, Math.round(next.intervalDays * next.ease * 1.3));
+      next.ease = Math.min(3.0, next.ease + 0.15);
+      next.nextReviewAt = now + next.intervalDays * DAY;
     }
+    next.updatedAt = now;
+    return next;
+  }
 
-    rec.updatedAt = now;
-    state.srs[id] = rec;
+  function formatSrsIntervalLabel(rating, intervalDays) {
+    if (rating === 1) return "1분 뒤";
+    if (rating === 2) return "10분 뒤";
+    if (intervalDays < 14) return `${intervalDays}일 뒤`;
+    if (intervalDays < 60) return `${Math.round(intervalDays / 7)}주 뒤`;
+    return `${Math.round(intervalDays / 30)}개월 뒤`;
+  }
+
+  function updateSrsButtonLabels(containerSelector, rec, practiceMode = false) {
+    document.querySelectorAll(`${containerSelector} .srs-btn`).forEach((btn) => {
+      const rating = Number(btn.dataset.rate);
+      const sub = btn.querySelector("span");
+      if (!sub) return;
+      if (practiceMode) {
+        sub.textContent = rating <= 2 ? "큐 뒤로" : "연습 통과";
+      } else {
+        const preview = computeSrsOutcome(rec, rating);
+        sub.textContent = formatSrsIntervalLabel(rating, preview.intervalDays);
+      }
+    });
+  }
+
+  function formatCardSrsStatus(id) {
+    if (!isStudied(id)) return "새 단어";
+    const rec = getSrs(id);
+    if (rec.lastRating === 1) return "다시 복습";
+    if (rec.lastRating === 2) return "어려움";
+    if (isMastered(id)) return `마스터 · ${rec.reps}회 (${Math.round(rec.intervalDays)}일)`;
+    return `복습 ${rec.reps}회 · ${Math.max(1, Math.round(rec.intervalDays))}일 간격`;
+  }
+
+  function rateCard(id, rating) {
+    const rec = getSrs(id);
+    state.srs[id] = computeSrsOutcome(rec, rating, Date.now());
     saveState();
     updateHeaderStats();
 
     cardFlipped = false;
-    const statusFilter = document.getElementById("vocabStatusFilter").value;
-    if (statusFilter === "due") {
-      // Remove card if no longer due, or move to end if rating 1/2
+    if (!vocabStudyShowAll) {
       const current = vocabQueue[vocabIndex];
       vocabQueue.splice(vocabIndex, 1);
       if (rating === 1 || rating === 2) {
@@ -1251,6 +1297,17 @@
       vocabIndex = (vocabIndex + 1) % Math.max(1, vocabQueue.length);
     }
     renderFlashcard();
+  }
+
+  function getAllLoadedVocab() {
+    const allDays = window.DEUTSCH_DAYS || {};
+    const result = [];
+    availableDays.forEach((d) => {
+      const pack = allDays[d];
+      const list = pack?.vocab || [];
+      list.forEach((v) => result.push(Object.assign({}, v, { _day: d, _phase: pack.phase || "A1" })));
+    });
+    return result;
   }
 
   function getCumulativeVocabUpTo(maxDay = state.currentDay) {
@@ -1265,18 +1322,38 @@
     return result;
   }
 
+  function setVocabSubMode(mode, rebuildReview = true) {
+    vocabSubMode = mode;
+    document.querySelectorAll("#vocabModeTabs .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vmode === mode);
+    });
+    const studyPane = document.getElementById("vocabStudyPane");
+    const reviewPane = document.getElementById("vocabReviewPane");
+    const listPane = document.getElementById("vocabListPane");
+    const studyCtrl = document.getElementById("vocabStudyControls");
+    const reviewCtrl = document.getElementById("vocabReviewControls");
+
+    if (studyPane) studyPane.style.display = mode === "study" ? "" : "none";
+    if (reviewPane) reviewPane.style.display = mode === "review" ? "" : "none";
+    if (listPane) listPane.style.display = mode === "list" ? "block" : "none";
+    if (studyCtrl) studyCtrl.style.display = mode === "review" ? "none" : "";
+    if (reviewCtrl) reviewCtrl.style.display = mode === "review" ? "" : "none";
+
+    if (mode === "study") {
+      rebuildVocabQueue(false);
+      renderFlashcard();
+    } else if (mode === "review") {
+      renderReviewView(rebuildReview);
+    } else if (mode === "list") {
+      renderVocabTable();
+    }
+  }
+
   function populateVocabCategories() {
     const sel = document.getElementById("vocabCatFilter");
     const dayData = getDayData();
     const cats = [...new Set((dayData.vocab || []).map((v) => v.cat))];
-    sel.innerHTML = `<option value="all">오늘 전체 카테고리 (${dayData.vocab.length})</option>`;
-    if (state.currentDay > 1) {
-      const cum = getCumulativeVocabUpTo(state.currentDay);
-      const cumOpt = document.createElement("option");
-      cumOpt.value = "__cumulative__";
-      cumOpt.textContent = `🌟 누적 전체 단어 (Day 1~${state.currentDay} · ${cum.length}개)`;
-      sel.appendChild(cumOpt);
-    }
+    sel.innerHTML = `<option value="all">전체 주제 (${dayData.vocab.length})</option>`;
     cats.forEach((c) => {
       const count = dayData.vocab.filter((v) => v.cat === c).length;
       const opt = document.createElement("option");
@@ -1287,28 +1364,20 @@
   }
 
   function getActiveVocabSource() {
-    const cat = document.getElementById("vocabCatFilter").value;
-    if (cat === "__cumulative__") {
-      return getCumulativeVocabUpTo(state.currentDay);
-    }
     return getDayData().vocab || [];
   }
 
   function rebuildVocabQueue(resetIdx = true) {
     const cat = document.getElementById("vocabCatFilter").value;
-    const status = document.getElementById("vocabStatusFilter").value;
     const source = getActiveVocabSource();
 
     const listTab = document.getElementById("vocabListTabBtn");
-    if (listTab) listTab.textContent = `전체 단어장 (${source.length})`;
+    if (listTab) listTab.textContent = `전체 목록 (${source.length})`;
 
     vocabQueue = source.filter((v) => {
-      if (cat !== "all" && cat !== "__cumulative__" && v.cat !== cat) return false;
-      const rec = getSrs(v.id);
-      if (status === "due") return isDue(v.id);
-      if (status === "hard") return rec.lastRating === 1 || rec.lastRating === 2;
-      if (status === "mastered") return isMastered(v.id);
-      return true;
+      if (cat !== "all" && v.cat !== cat) return false;
+      if (vocabStudyShowAll) return true;
+      return isDue(v.id);
     });
     if (resetIdx || vocabIndex >= vocabQueue.length) vocabIndex = 0;
     cardFlipped = false;
@@ -1338,8 +1407,18 @@
     const styleKey = getWordStyleKey(card);
 
     fc.className = `flashcard border-${styleKey}`;
-    document.getElementById("fcCat").textContent = card.cat;
+    document.getElementById("fcCat").textContent = card._day ? `Day ${card._day} · ${card.cat}` : card.cat;
     document.getElementById("fcCounter").textContent = `${vocabIndex + 1} / ${vocabQueue.length}`;
+
+    const srsPill = document.getElementById("fcSrsPill");
+    if (srsPill) {
+      if (isStudied(card.id)) {
+        srsPill.style.display = "inline-block";
+        srsPill.textContent = formatCardSrsStatus(card.id);
+      } else {
+        srsPill.style.display = "none";
+      }
+    }
 
     const artEl = document.getElementById("fcArticle");
     if (card.article) {
@@ -1361,8 +1440,276 @@
     document.getElementById("fcExampleDe").textContent = card.example;
     document.getElementById("fcExampleKo").textContent = card.exampleKo;
 
+    updateSrsButtonLabels("#vocabStudyPane", getSrs(card.id), false);
+
     document.getElementById("fcBack").style.display = cardFlipped ? "block" : "none";
     document.getElementById("fcFlipBtn").style.display = cardFlipped ? "none" : "inline-block";
+  }
+
+  // ---- Multi-Day Combined Review (inside Vocab view) ----
+  function shuffleArray(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function getStudiedOrCompletedDays() {
+    const allDays = window.DEUTSCH_DAYS || {};
+    const matched = availableDays.filter((d) => {
+      if (state.completedDays[d]) return true;
+      const list = allDays[d]?.vocab || [];
+      return list.some((v) => isStudied(v.id));
+    });
+    return matched.length ? matched : [state.currentDay];
+  }
+
+  function ensureReviewDaySelection() {
+    if (!reviewSelectionManual || reviewSelectedDays.size === 0) {
+      reviewSelectedDays = new Set(getStudiedOrCompletedDays());
+    } else {
+      for (const d of [...reviewSelectedDays]) {
+        if (!availableDays.includes(d)) reviewSelectedDays.delete(d);
+      }
+      if (reviewSelectedDays.size === 0) {
+        reviewSelectedDays = new Set(getStudiedOrCompletedDays());
+        reviewSelectionManual = false;
+      }
+    }
+  }
+
+  function getReviewPoolForSelectedDays() {
+    ensureReviewDaySelection();
+    return getAllLoadedVocab().filter((v) => reviewSelectedDays.has(v._day));
+  }
+
+  function formatRelativeHours(ms) {
+    const mins = Math.max(1, Math.round(ms / 60000));
+    if (mins < 60) return `약 ${mins}분 뒤`;
+    const hrs = Math.round(mins / 60);
+    if (hrs < 48) return `약 ${hrs}시간 뒤`;
+    return `약 ${Math.round(hrs / 24)}일 뒤`;
+  }
+
+  function renderReviewMetaAndChips() {
+    ensureReviewDaySelection();
+    const allDays = window.DEUTSCH_DAYS || {};
+    const chipsWrap = document.getElementById("reviewDayChips");
+    if (chipsWrap) {
+      chipsWrap.innerHTML = "";
+      availableDays.forEach((d) => {
+        const list = allDays[d]?.vocab || [];
+        const dueCnt = list.filter((v) => isReviewDue(v.id)).length;
+        const isDone = Boolean(state.completedDays[d]);
+        const selected = reviewSelectedDays.has(d);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `day-chip ${selected ? "selected" : ""}`;
+        btn.innerHTML =
+          `Day ${d}` +
+          (isDone ? `<span class="day-chip-done" title="완료한 Day">✓</span>` : "") +
+          (dueCnt > 0 ? `<span class="day-chip-due" title="복습할 단어 ${dueCnt}개">${dueCnt}</span>` : "");
+        btn.addEventListener("click", () => {
+          reviewSelectionManual = true;
+          if (reviewSelectedDays.has(d)) {
+            if (reviewSelectedDays.size > 1) reviewSelectedDays.delete(d);
+            else showToast("최소 1개 Day는 선택되어 있어야 합니다.");
+          } else {
+            reviewSelectedDays.add(d);
+          }
+          renderReviewView(true);
+        });
+        chipsWrap.appendChild(btn);
+      });
+    }
+
+    const pool = getReviewPoolForSelectedDays();
+    const dueList = pool.filter((v) => isReviewDue(v.id));
+    const hardList = pool.filter((v) => isHardCard(v.id));
+
+    const setTxt = (id, txt) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    };
+    setTxt("rmDueCount", `(${dueList.length})`);
+    setTxt("rmHardCount", `(${hardList.length})`);
+    setTxt("rmAllCount", `(${pool.length})`);
+
+    const shufBtn = document.getElementById("revShuffleBtn");
+    if (shufBtn) shufBtn.classList.toggle("active", reviewShuffle);
+    const revBtn = document.getElementById("revReverseBtn");
+    if (revBtn) revBtn.classList.toggle("active", reviewReverse);
+
+    document.querySelectorAll("#reviewModeTabs .chip-toggle").forEach((b) => {
+      b.classList.toggle("active", b.dataset.rmode === reviewMode);
+    });
+  }
+
+  function rebuildReviewQueue(resetIdx = true) {
+    const pool = getReviewPoolForSelectedDays();
+    let list;
+    if (reviewMode === "due") {
+      list = pool.filter((v) => isReviewDue(v.id));
+      list.sort((a, b) => Number(getSrs(a.id).nextReviewAt || 0) - Number(getSrs(b.id).nextReviewAt || 0));
+    } else if (reviewMode === "hard") {
+      list = pool.filter((v) => isHardCard(v.id));
+    } else {
+      list = pool.slice();
+    }
+
+    reviewQueue = reviewShuffle ? shuffleArray(list) : list;
+    if (resetIdx || reviewIndex >= reviewQueue.length) reviewIndex = 0;
+    reviewFlipped = false;
+  }
+
+  function renderReviewCard() {
+    const fc = document.getElementById("revFlashcard");
+    const empty = document.getElementById("revEmptyState");
+    if (!fc || !empty) return;
+
+    if (!reviewQueue.length) {
+      fc.style.display = "none";
+      empty.style.display = "flex";
+
+      const titleEl = document.getElementById("revEmptyTitle");
+      const descEl = document.getElementById("revEmptyDesc");
+      const pool = getReviewPoolForSelectedDays();
+      const studiedPool = pool.filter((v) => isStudied(v.id));
+
+      if (reviewMode === "due") {
+        if (!studiedPool.length) {
+          titleEl.textContent = "🌱 아직 학습한 단어가 없습니다";
+          descEl.textContent = "먼저 '오늘의 단어'에서 단어를 외우면, 복습할 때가 되었을 때 여기에 자동으로 모입니다.";
+        } else {
+          const now = Date.now();
+          let soonest = Infinity;
+          let soonestDay = null;
+          studiedPool.forEach((v) => {
+            const nr = Number(getSrs(v.id).nextReviewAt || 0);
+            if (nr > now && nr < soonest) {
+              soonest = nr;
+              soonestDay = v._day;
+            }
+          });
+          titleEl.textContent = "🎉 지금 복습할 단어를 모두 끝냈습니다!";
+          descEl.textContent =
+            soonest < Infinity
+              ? `다음 복습 예정: ${formatRelativeHours(soonest - now)} (Day ${soonestDay}) · 미리 복습하려면 아래 버튼을 누르세요.`
+              : "선택한 Day의 복습을 모두 마쳤습니다.";
+        }
+      } else if (reviewMode === "hard") {
+        titleEl.textContent = "✨ 헷갈린 단어가 없습니다!";
+        descEl.textContent = "'다시'나 '어려움'을 누른 단어가 생기면 여기에 자동으로 모입니다.";
+      } else {
+        titleEl.textContent = "선택한 Day에 단어가 없습니다";
+        descEl.textContent = "위에서 복습할 Day를 선택해 주세요.";
+      }
+      return;
+    }
+
+    fc.style.display = "flex";
+    empty.style.display = "none";
+
+    const card = reviewQueue[reviewIndex];
+    const styleKey = getWordStyleKey(card);
+    const rec = getSrs(card.id);
+
+    fc.className = `flashcard border-${styleKey}`;
+    document.getElementById("revDayTag").textContent = `Day ${card._day}`;
+    document.getElementById("revCat").textContent = card.cat;
+    document.getElementById("revSrsPill").textContent = formatCardSrsStatus(card.id);
+    document.getElementById("revCounter").textContent = `${reviewIndex + 1} / ${reviewQueue.length}`;
+
+    const frontNormal = document.getElementById("revFrontNormal");
+    const frontReverse = document.getElementById("revFrontReverse");
+    const backNormalInfo = document.getElementById("revBackNormalInfo");
+    const backReverseInfo = document.getElementById("revBackReverseInfo");
+    const flipBtn = document.getElementById("revFlipBtn");
+
+    const posLabel = card.article
+      ? `명사 (관사 포함)`
+      : card.type === "verb"
+      ? "동사"
+      : "형용사·부사·표현";
+
+    if (reviewReverse) {
+      frontNormal.style.display = "none";
+      frontReverse.style.display = "block";
+      backNormalInfo.style.display = "none";
+      backReverseInfo.style.display = "block";
+
+      document.getElementById("revReverseMeaning").textContent = card.meaning;
+      document.getElementById("revReversePos").textContent = posLabel;
+
+      const bArt = document.getElementById("revBackArticle");
+      bArt.textContent = card.article || (card.type === "verb" ? "동사" : "형용사·부사");
+      bArt.className = `fc-article g-${styleKey}`;
+      document.getElementById("revBackWord").textContent = card.word;
+      document.getElementById("revBackPlural").textContent = card.plural
+        ? `(복수: ${card.plural})`
+        : card.extra
+        ? `(${card.extra})`
+        : "";
+      flipBtn.textContent = "독일어 정답 & 예문 보기 (Space)";
+    } else {
+      frontNormal.style.display = "block";
+      frontReverse.style.display = "none";
+      backNormalInfo.style.display = "block";
+      backReverseInfo.style.display = "none";
+
+      const artEl = document.getElementById("revArticle");
+      artEl.textContent = card.article || (card.type === "verb" ? "동사" : "형용사·부사");
+      artEl.className = `fc-article g-${styleKey}`;
+      document.getElementById("revWord").textContent = card.word;
+      document.getElementById("revPlural").textContent = card.plural
+        ? `복수: ${card.plural}`
+        : card.extra || "";
+      document.getElementById("revMeaning").textContent = card.meaning;
+      flipBtn.textContent = "뜻 & 예문 보기 (Space)";
+    }
+
+    document.getElementById("revExampleDe").textContent = card.example;
+    document.getElementById("revExampleKo").textContent = card.exampleKo;
+
+    const isEarlyCram = reviewMode === "days_all" && isStudied(card.id) && !isDue(card.id);
+    updateSrsButtonLabels("#vocabReviewPane", rec, isEarlyCram);
+
+    document.getElementById("revBack").style.display = reviewFlipped ? "block" : "none";
+    flipBtn.style.display = reviewFlipped ? "none" : "inline-block";
+  }
+
+  function rateReviewCard(rating) {
+    const current = reviewQueue[reviewIndex];
+    if (!current) return;
+
+    const existing = getSrs(current.id);
+    const isEarlyCram = reviewMode === "days_all" && isStudied(current.id) && !isDue(current.id);
+
+    // When freely reviewing ahead of schedule, keep the existing longer interval on Good/Easy,
+    // but still reschedule immediately if the user forgot (Again/Hard).
+    if (!isEarlyCram || rating <= 2) {
+      state.srs[current.id] = computeSrsOutcome(existing, rating, Date.now());
+      saveState();
+      updateHeaderStats();
+    }
+
+    reviewFlipped = false;
+    reviewQueue.splice(reviewIndex, 1);
+    if (rating === 1 || rating === 2) {
+      reviewQueue.push(current);
+    }
+    if (reviewIndex >= reviewQueue.length) reviewIndex = 0;
+
+    renderReviewMetaAndChips();
+    renderReviewCard();
+  }
+
+  function renderReviewView(rebuild = false) {
+    renderReviewMetaAndChips();
+    if (rebuild) rebuildReviewQueue(true);
+    renderReviewCard();
   }
 
   function renderVocabTable() {
@@ -1373,7 +1720,7 @@
     tbody.innerHTML = "";
 
     const rows = source.filter((v) => {
-      if (cat !== "all" && cat !== "__cumulative__" && v.cat !== cat) return false;
+      if (cat !== "all" && v.cat !== cat) return false;
       if (!q) return true;
       return (
         v.word.toLowerCase().includes(q) ||
@@ -1413,31 +1760,6 @@
       tr.querySelector(".speak-row-btn").addEventListener("click", () => speakGerman(fullWord, 0.9));
       tbody.appendChild(tr);
     });
-  }
-
-  function exportAnkiCsv() {
-    const dayData = getDayData();
-    const isCum = document.getElementById("vocabCatFilter").value === "__cumulative__";
-    const source = getActiveVocabSource();
-    const lines = ["Front,Back,Example,Tag"];
-    source.forEach((v) => {
-      const front = v.article ? `${v.article} ${v.word} (${v.plural || "-"})` : `${v.word} (${v.extra || ""})`;
-      const back = v.meaning;
-      const ex = `${v.example} — ${v.exampleKo}`;
-      const tag = v._day ? `Deutsch_Day${v._day}` : `Deutsch_Day${dayData.day}`;
-      const csvRow = [front, back, ex, tag]
-        .map((s) => `"${String(s).replace(/"/g, '""')}"`)
-        .join(",");
-      lines.push(csvRow);
-    });
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = isCum ? `deutsch_day1_to_${dayData.day}_anki.csv` : `deutsch_day${dayData.day}_anki.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast(`${isCum ? `Day 1~${dayData.day} 누적` : `Day ${dayData.day}`} Anki CSV(${source.length}개)를 다운로드했습니다!`);
   }
 
   // ---- Grammar View ----
@@ -1930,12 +2252,12 @@
     });
     document.getElementById("syncCopyKeyBtn").addEventListener("click", () => {
       if (!syncCreds) return;
-      copyText(syncCreds.rawKey, "동기화 키를 복사했습니다! 안전한 메모장에 보관해 두세요.");
+      copyText(syncCreds.rawKey, "복구 코드를 복사했습니다! 메모장에 보관해 두세요.");
     });
     document.getElementById("syncCopyLinkBtn").addEventListener("click", () => {
       if (!syncCreds) return;
       const shareUrl = `${window.location.origin}${window.location.pathname}#sync=${syncCreds.rawKey}`;
-      copyText(shareUrl, "원클릭 연결 링크를 복사했습니다! 다른 기기 브라우저에서 열어주세요.");
+      copyText(shareUrl, "연결 링크를 복사했습니다! 다른 기기에서 열어주세요.");
     });
     document.getElementById("syncIncludeDraftsCheck").addEventListener("change", (e) => {
       syncPrefs.includeDrafts = e.target.checked;
@@ -1955,11 +2277,11 @@
       syncError = "";
       storeSyncKey("", false);
       updateSyncUi();
-      showToast("이 기기의 동기화 연결을 해제했습니다 (서버 데이터는 유지됨).");
+      showToast("이 기기의 동기화 연결을 해제했습니다.");
     });
     document.getElementById("syncDeleteServerBtn").addEventListener("click", async () => {
       if (!syncCreds) return;
-      if (!window.confirm("서버(Cloudflare D1)에 저장된 암호화 진행도를 영구 삭제할까요?\n(이 기기의 로컬 진행도는 그대로 남습니다.)")) {
+      if (!window.confirm("서버에 저장된 학습 기록을 영구 삭제할까요?\n(이 기기에 남아 있는 기록은 유지됩니다.)")) {
         return;
       }
       try {
@@ -1979,7 +2301,7 @@
         saveSyncPrefs();
         storeSyncKey("", false);
         updateSyncUi();
-        showToast("🗑 서버의 암호화 진행도를 영구 삭제했습니다.");
+        showToast("🗑 서버 기록을 영구 삭제했습니다.");
       } catch {
         showToast("서버 삭제 요청에 실패했습니다.");
       }
@@ -2022,31 +2344,22 @@
       showToast("+15분이 현재 블록에 기록되었습니다.");
     });
 
-    // Vocab tabs & filters
+    // Vocab tabs & filters (Unified: 오늘의 단어 / 복습하기 / 전체 목록)
     document.querySelectorAll("#vocabModeTabs .seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#vocabModeTabs .seg-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const mode = btn.dataset.vmode;
-        document.getElementById("vocabStudyPane").style.display = mode === "study" ? "" : "none";
-        document.getElementById("vocabListPane").style.display = mode === "list" ? "block" : "none";
-        if (mode === "list") renderVocabTable();
+        setVocabSubMode(btn.dataset.vmode, true);
       });
     });
 
     document.getElementById("vocabCatFilter").addEventListener("change", () => {
+      vocabStudyShowAll = false;
       rebuildVocabQueue(true);
       renderFlashcard();
       renderVocabTable();
     });
-    document.getElementById("vocabStatusFilter").addEventListener("change", () => {
-      rebuildVocabQueue(true);
-      renderFlashcard();
-    });
     document.getElementById("vocabSearch").addEventListener("input", renderVocabTable);
-    document.getElementById("exportAnkiBtn").addEventListener("click", exportAnkiCsv);
 
-    // Flashcard controls
+    // Today's flashcard controls
     document.getElementById("fcFlipBtn").addEventListener("click", () => {
       cardFlipped = true;
       renderFlashcard();
@@ -2063,38 +2376,113 @@
       const c = vocabQueue[vocabIndex];
       if (c) speakGerman(c.example, 0.92);
     });
-    document.querySelectorAll(".srs-btn").forEach((btn) => {
+    document.querySelectorAll("#vocabStudyPane .srs-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const c = vocabQueue[vocabIndex];
         if (c) rateCard(c.id, Number(btn.dataset.rate));
       });
     });
+    document.getElementById("fcGoReviewBtn").addEventListener("click", () => {
+      setVocabSubMode("review", true);
+    });
     document.getElementById("fcShowAllBtn").addEventListener("click", () => {
-      document.getElementById("vocabStatusFilter").value = "all";
+      vocabStudyShowAll = true;
       rebuildVocabQueue(true);
       renderFlashcard();
     });
 
-    // Keyboard shortcuts for flashcards
+    // Multi-Day Review tab controls
+    document.querySelectorAll("#reviewModeTabs .chip-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        reviewMode = btn.dataset.rmode;
+        renderReviewView(true);
+      });
+    });
+    document.getElementById("revShuffleBtn").addEventListener("click", () => {
+      reviewShuffle = !reviewShuffle;
+      renderReviewView(true);
+      showToast(reviewShuffle ? "🔀 카드를 무작위로 섞었습니다." : "순서대로 정렬했습니다.");
+    });
+    document.getElementById("revReverseBtn").addEventListener("click", () => {
+      reviewReverse = !reviewReverse;
+      reviewFlipped = false;
+      renderReviewMetaAndChips();
+      renderReviewCard();
+      showToast(reviewReverse ? "🇰🇷→🇩🇪 뜻 보고 독일어 떠올리기" : "🇩🇪→🇰🇷 독일어 보고 뜻 떠올리기");
+    });
+    document.getElementById("revPresetAll").addEventListener("click", () => {
+      const allSelected = availableDays.every((d) => reviewSelectedDays.has(d));
+      if (allSelected) {
+        reviewSelectedDays = new Set(getStudiedOrCompletedDays());
+        reviewSelectionManual = false;
+      } else {
+        reviewSelectedDays = new Set(availableDays);
+        reviewSelectionManual = true;
+      }
+      renderReviewView(true);
+    });
+    document.getElementById("revFlipBtn").addEventListener("click", () => {
+      reviewFlipped = true;
+      renderReviewCard();
+    });
+    const speakRevCard = (rate) => {
+      const c = reviewQueue[reviewIndex];
+      if (c) speakGerman(c.article ? `${c.article} ${c.word}` : c.word, rate);
+    };
+    document.getElementById("revSpeakNormal").addEventListener("click", () => speakRevCard(0.95));
+    document.getElementById("revSpeakSlow").addEventListener("click", () => speakRevCard(0.72));
+    document.getElementById("revBackSpeakNormal").addEventListener("click", () => speakRevCard(0.95));
+    document.getElementById("revBackSpeakSlow").addEventListener("click", () => speakRevCard(0.72));
+    document.getElementById("revSpeakExample").addEventListener("click", () => {
+      const c = reviewQueue[reviewIndex];
+      if (c) speakGerman(c.example, 0.92);
+    });
+    document.querySelectorAll("#vocabReviewPane .srs-btn").forEach((btn) => {
+      btn.addEventListener("click", () => rateReviewCard(Number(btn.dataset.rate)));
+    });
+    document.getElementById("revGoDaysAllBtn").addEventListener("click", () => {
+      reviewMode = "days_all";
+      renderReviewView(true);
+    });
+    document.getElementById("revGoVocabBtn").addEventListener("click", () => setVocabSubMode("study", false));
+
+    // Keyboard shortcuts for flashcards (both 오늘의 단어 & 복습하기 tabs)
     document.addEventListener("keydown", (e) => {
       if (activeView !== "vocab") return;
-      if (document.getElementById("vocabStudyPane").style.display === "none") return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
-      const c = vocabQueue[vocabIndex];
-      if (!c) return;
 
-      if (e.code === "Space") {
-        e.preventDefault();
-        if (!cardFlipped) {
-          cardFlipped = true;
-          renderFlashcard();
+      if (vocabSubMode === "study") {
+        const c = vocabQueue[vocabIndex];
+        if (!c) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (!cardFlipped) {
+            cardFlipped = true;
+            renderFlashcard();
+          }
+        } else if (e.key.toLowerCase() === "a") {
+          speakGerman(c.article ? `${c.article} ${c.word}` : c.word, 0.95);
+        } else if (e.key.toLowerCase() === "s") {
+          speakGerman(c.article ? `${c.article} ${c.word}` : c.word, 0.72);
+        } else if (cardFlipped && ["1", "2", "3", "4"].includes(e.key)) {
+          rateCard(c.id, Number(e.key));
         }
-      } else if (e.key.toLowerCase() === "a") {
-        speakGerman(c.article ? `${c.article} ${c.word}` : c.word, 0.95);
-      } else if (e.key.toLowerCase() === "s") {
-        speakGerman(c.article ? `${c.article} ${c.word}` : c.word, 0.72);
-      } else if (cardFlipped && ["1", "2", "3", "4"].includes(e.key)) {
-        rateCard(c.id, Number(e.key));
+      } else if (vocabSubMode === "review") {
+        const c = reviewQueue[reviewIndex];
+        if (!c) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (!reviewFlipped) {
+            reviewFlipped = true;
+            renderReviewCard();
+          }
+        } else if (e.key.toLowerCase() === "a" && (!reviewReverse || reviewFlipped)) {
+          speakGerman(c.article ? `${c.article} ${c.word}` : c.word, 0.95);
+        } else if (e.key.toLowerCase() === "s" && (!reviewReverse || reviewFlipped)) {
+          speakGerman(c.article ? `${c.article} ${c.word}` : c.word, 0.72);
+        } else if (reviewFlipped && ["1", "2", "3", "4"].includes(e.key)) {
+          rateReviewCard(Number(e.key));
+        }
       }
     });
 
@@ -2210,6 +2598,7 @@
     renderDashboard();
     renderFlashcard();
     renderVocabTable();
+    renderReviewView(true);
     renderGrammarView();
     renderReadingView();
     renderOutputView();
@@ -2222,7 +2611,6 @@
     initDaySwitcher();
     bindEvents();
     renderAll();
-    refreshServerTtsChip();
     initZeroKnowledgeSync();
   })();
 })();
