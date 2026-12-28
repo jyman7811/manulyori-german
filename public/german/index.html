@@ -30,12 +30,16 @@
 
       <div class="day-switcher">
         <div class="day-switcher-head">
-          <label for="daySelect">학습 일차</label>
-          <span class="day-ready-count" id="dayReadyCount">3일 준비됨</span>
+          <label for="dayPickerTrigger">학습 일차</label>
+          <span class="day-ready-count" id="dayReadyCount">7일 준비됨</span>
         </div>
         <div class="day-stepper">
           <button class="day-step-btn" id="prevDayBtn" title="이전 일차">◀</button>
-          <select id="daySelect"></select>
+          <button class="day-picker-trigger" id="dayPickerTrigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="레벨 및 일차 선택">
+            <span class="day-trigger-badge" id="dayTriggerPhase">A1</span>
+            <span class="day-trigger-label" id="dayTriggerLabel">Day 1</span>
+            <span class="day-trigger-caret" aria-hidden="true">▾</span>
+          </button>
           <button class="day-step-btn" id="nextDayBtn" title="다음 일차">▶</button>
         </div>
       </div>
@@ -538,6 +542,19 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Level & Day Picker Modal -->
+  <div class="modal-backdrop" id="dayPickerModal" style="display:none;">
+    <div class="modal-card day-picker-modal">
+      <div class="card-header">
+        <h2>📚 학습 일차 선택</h2>
+        <button class="btn-ghost btn-sm" id="dayPickerClose" type="button">✕ 닫기</button>
+      </div>
+      <div class="day-picker-levels" id="dayPickerLevels" role="tablist" aria-label="CEFR 등급 선택"></div>
+      <div class="day-picker-meta" id="dayPickerMeta"></div>
+      <div class="day-picker-grid" id="dayPickerGrid"></div>
+    </div>
   </div>
 
   <!-- Device Sync Modal -->

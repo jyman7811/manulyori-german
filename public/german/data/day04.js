@@ -94,7 +94,34 @@ window.DEUTSCH_DAYS[4] = {
     { id: "d4-72", cat: "여행·과거 표현", type: "adv", article: "", word: "gerade", extra: "방금 / 지금 막", meaning: "방금, 지금 막", example: "Der Zug ist gerade abgefahren!", exampleKo: "기차가 방금 막 출발해 버렸어!" },
     { id: "d4-73", cat: "여행·과거 표현", type: "adv", article: "", word: "endlich", extra: "감정 강조 부사", meaning: "드디어, 마침내", example: "Endlich haben wir alle Regeln verstanden!", exampleKo: "드디어 우리가 모든 규칙을 이해했다!" },
     { id: "d4-74", cat: "여행·과거 표현", type: "adv", article: "", word: "früher", extra: "과거 습관 부사", meaning: "예전에, 과거에", example: "Früher habe ich in Busan gewohnt.", exampleKo: "예전에 나는 부산에 살았다." },
-    { id: "d4-75", cat: "여행·과거 표현", type: "adv", article: "", word: "einmal", extra: "noch einmal: 한 번 더", meaning: "한 번, 언젠가", example: "Ich bin schon einmal in Berlin gewesen.", exampleKo: "나는 이미 베를린에 한 번 가본 적이 있다." }
+    { id: "d4-75", cat: "여행·과거 표현", type: "adv", article: "", word: "einmal", extra: "noch einmal: 한 번 더", meaning: "한 번, 언젠가", example: "Ich bin schon einmal in Berlin gewesen.", exampleKo: "나는 이미 베를린에 한 번 가본 적이 있다." },
+
+    // 5. A1 자연·동물·여가·여행 확장 (25)
+    { id: "d4-76", cat: "자연·동물·여행", type: "noun", article: "der", word: "Wald", plural: "die Wälder", meaning: "숲", example: "Am Sonntag sind wir lange im Wald gewandert.", exampleKo: "일요일에 우리는 숲에서 오랫동안 하이킹했다." },
+    { id: "d4-77", cat: "자연·동물·여행", type: "noun", article: "der", word: "Fluss", plural: "die Flüsse", meaning: "강", example: "Der Rhein ist ein sehr bekannter Fluss in Deutschland.", exampleKo: "라인강은 독일에서 매우 유명한 강이다." },
+    { id: "d4-78", cat: "자연·동물·여행", type: "noun", article: "der", word: "See", plural: "die Seen (호수) / die See (바다)", meaning: "호수 (der) / 바다 (die)", example: "Im Sommer sind wir oft am See geschwommen.", exampleKo: "여름에 우리는 호수에서 자주 수영했다." },
+    { id: "d4-79", cat: "자연·동물·여행", type: "noun", article: "der", word: "Strand", plural: "die Strände", meaning: "해변, 백사장", example: "Die Kinder haben den ganzen Tag am Strand gespielt.", exampleKo: "아이들은 하루 종일 해변에서 놀았다." },
+    { id: "d4-80", cat: "자연·동물·여행", type: "noun", article: "die", word: "Insel", plural: "die Inseln", meaning: "섬", example: "Letztes Jahr sind wir auf eine kleine Insel geflogen.", exampleKo: "작년에 우리는 작은 섬으로 비행기를 타고 갔다." },
+    { id: "d4-81", cat: "자연·동물·여행", type: "noun", article: "die", word: "Blume", plural: "die Blumen", meaning: "꽃", example: "Ich habe meiner Mutter frische Blumen geschenkt.", exampleKo: "나는 어머니께 싱싱한 꽃을 선물했다." },
+    { id: "d4-82", cat: "자연·동물·여행", type: "noun", article: "der", word: "Baum", plural: "die Bäume", meaning: "나무", example: "Im Herbst werden die Blätter am Baum gelb und rot.", exampleKo: "가을에는 나무의 잎들이 노랗고 빨갛게 변한다." },
+    { id: "d4-83", cat: "자연·동물·여행", type: "noun", article: "das", word: "Tier", plural: "die Tiere", meaning: "동물", example: "Magst du Tiere? Hast du ein Haustier?", exampleKo: "동물 좋아해? 반려동물 키우니?" },
+    { id: "d4-84", cat: "자연·동물·여행", type: "noun", article: "der", word: "Hund", plural: "die Hunde", meaning: "개, 강아지", example: "Unser Nachbar geht jeden Morgen mit seinem Hund spazieren.", exampleKo: "우리 이웃은 매일 아침 강아지와 산책한다." },
+    { id: "d4-85", cat: "자연·동물·여행", type: "noun", article: "die", word: "Katze", plural: "die Katzen", meaning: "고양이", example: "Unsere Katze schläft am liebsten in der Sonne.", exampleKo: "우리 고양이는 햇볕 아래에서 자는 걸 제일 좋아한다." },
+    { id: "d4-86", cat: "자연·동물·여행", type: "noun", article: "der", word: "Vogel", plural: "die Vögel", meaning: "새", example: "Morgens höre ich die Vögel vor dem Fenster singen.", exampleKo: "아침에 나는 창밖에서 새들이 노래하는 소리를 듣는다." },
+    { id: "d4-87", cat: "자연·동물·여행", type: "noun", article: "der", word: "Wind", plural: "die Winde", meaning: "바람", example: "Heute weht ein starker Wind am Meer.", exampleKo: "오늘 바닷가에는 강한 바람이 분다." },
+    { id: "d4-88", cat: "자연·동물·여행", type: "noun", article: "der", word: "Schnee", plural: "-", meaning: "눈(강설)", example: "Im Winter liegt in den Bergen viel Schnee.", exampleKo: "겨울에는 산에 눈이 많이 쌓인다." },
+    { id: "d4-89", cat: "자연·동물·여행", type: "noun", article: "die", word: "Wolke", plural: "die Wolken", meaning: "구름", example: "Heute ist keine einzige Wolke am Himmel.", exampleKo: "오늘 하늘에는 구름 한 점 없다." },
+    { id: "d4-90", cat: "자연·동물·여행", type: "noun", article: "der", word: "Himmel", plural: "-", meaning: "하늘", example: "Der Himmel ist heute wunderschön blau.", exampleKo: "오늘 하늘이 정말 아름답게 파랗다." },
+    { id: "d4-91", cat: "haben 규칙 동사", type: "verb", article: "", word: "tanzen", extra: "du/er tanzt / hat getanzt", meaning: "춤추다", example: "Auf der Party haben wir die ganze Nacht getanzt.", exampleKo: "파티에서 우리는 밤새도록 춤을 췄다." },
+    { id: "d4-92", cat: "haben 불규칙·특수", type: "verb", article: "", word: "singen", extra: "불규칙(과거) · singt / sang / hat gesungen", meaning: "노래하다", example: "Alle Gäste haben zusammen ein Geburtstagslied gesungen.", exampleKo: "모든 손님이 함께 생일 축하 노래를 불렀다." },
+    { id: "d4-93", cat: "haben 규칙 동사", type: "verb", article: "", word: "malen", extra: "malt / hat gemalt (+4격)", meaning: "그림을 그리다", example: "Als Kind habe ich sehr gern Tiere gemalt.", exampleKo: "어렸을 때 나는 동물 그리는 것을 아주 좋아했다." },
+    { id: "d4-94", cat: "haben 규칙 동사", type: "verb", article: "", word: "rauchen", extra: "raucht / hat geraucht", meaning: "담배를 피우다", example: "Hier im Restaurant darf man nicht rauchen.", exampleKo: "여기 식당 안에서는 흡연하면 안 된다." },
+    { id: "d4-95", cat: "haben 규칙 동사", type: "verb", article: "", word: "heiraten", extra: "heiratet / hat geheiratet (+4격)", meaning: "결혼하다", example: "Mein Bruder hat letzten Sommer geheiratet.", exampleKo: "내 형은 지난여름에 결혼했다." },
+    { id: "d4-96", cat: "haben 불규칙·특수", type: "verb", article: "", word: "gratulieren", extra: "gratuliert / hat gratuliert (-ieren, +3격)", meaning: "축하하다", example: "Ich gratuliere dir herzlich zur Prüfung!", exampleKo: "시험 합격을 진심으로 축하해!" },
+    { id: "d4-97", cat: "haben 규칙 동사", type: "verb", article: "", word: "packen", extra: "packt / hat gepackt (+4격)", meaning: "(짐을) 싸다, 포장하다", example: "Ich habe gestern Abend meinen Koffer gepackt.", exampleKo: "어제 저녁에 나는 캐리어를 쌌다." },
+    { id: "d4-98", cat: "haben 규칙 동사", type: "verb", article: "", word: "verpassen", extra: "verpasst / hat verpasst (비분리, +4격)", meaning: "(기차·기회를) 놓치다", example: "Oh nein, wir haben den Bus knapp verpasst!", exampleKo: "아 안 돼, 우리 버스를 간발의 차로 놓쳤어!" },
+    { id: "d4-99", cat: "자연·동물·여행", type: "noun", article: "das", word: "Ticket", plural: "die Tickets", meaning: "티켓, 표 (= die Fahrkarte)", example: "Hast du dein Ticket schon online gekauft?", exampleKo: "너 티켓 벌써 온라인으로 샀니?" },
+    { id: "d4-100", cat: "자연·동물·여행", type: "noun", article: "das", word: "Gepäck", plural: "-", meaning: "짐, 수하물 (단수 취급)", example: "Ich reise am liebsten mit wenig Gepäck.", exampleKo: "나는 짐을 적게 챙겨서 여행하는 걸 제일 좋아한다." }
   ],
 
   grammar: {

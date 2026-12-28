@@ -89,7 +89,34 @@ window.DEUTSCH_DAYS[1] = {
     { id: "d1-67", cat: "형용사·부사", type: "adv", article: "", word: "morgen", extra: "시간 부사", meaning: "내일", example: "Morgen lerne ich Modalverben.", exampleKo: "내일 나는 화법조동사를 배운다." },
     { id: "d1-68", cat: "형용사·부사", type: "adv", article: "", word: "immer", extra: "빈도 100%", meaning: "항상", example: "Das Verb steht immer an Position zwei.", exampleKo: "동사는 항상 2번 자리에 온다." },
     { id: "d1-69", cat: "형용사·부사", type: "adv", article: "", word: "oft", extra: "반대: selten", meaning: "자주", example: "Ich spreche oft laut mit mir selbst.", exampleKo: "나는 자주 혼잣말을 크게 한다." },
-    { id: "d1-70", cat: "형용사·부사", type: "adv", article: "", word: "manchmal", extra: "빈도 부사", meaning: "가끔", example: "Manchmal trinke ich Tee statt Kaffee.", exampleKo: "가끔 나는 커피 대신 차를 마신다." }
+    { id: "d1-70", cat: "형용사·부사", type: "adv", article: "", word: "manchmal", extra: "빈도 부사", meaning: "가끔", example: "Manchmal trinke ich Tee statt Kaffee.", exampleKo: "가끔 나는 커피 대신 차를 마신다." },
+
+    // 5. A1 필수 기초 확장 (25)
+    { id: "d1-71", cat: "핵심 동사", type: "verb", article: "", word: "heißen", extra: "du/er heißt / hat geheißen", meaning: "이름이 ~이다, ~라고 불리다", example: "Hallo, ich heiße Minjun. Wie heißen Sie?", exampleKo: "안녕하세요, 제 이름은 민준입니다. 성함이 어떻게 되세요?" },
+    { id: "d1-72", cat: "핵심 동사", type: "verb", article: "", word: "leben", extra: "lebt / hat gelebt", meaning: "살다, 생활하다", example: "Er lebt seit zwei Jahren in Deutschland.", exampleKo: "그는 2년째 독일에서 살고 있다." },
+    { id: "d1-73", cat: "핵심 동사", type: "verb", article: "", word: "sagen", extra: "sagt / hat gesagt (+4격)", meaning: "말하다", example: "Wie sagt man das auf Deutsch?", exampleKo: "그걸 독일어로 어떻게 말하나요?" },
+    { id: "d1-74", cat: "핵심 동사", type: "verb", article: "", word: "bedeuten", extra: "bedeutet / hat bedeutet (비분리)", meaning: "의미하다, 뜻하다", example: "Was bedeutet dieses Wort auf Koreanisch?", exampleKo: "이 단어는 한국어로 무슨 뜻인가요?" },
+    { id: "d1-75", cat: "핵심 동사", type: "verb", article: "", word: "enden", extra: "endet / hat geendet", meaning: "끝나다", example: "Der Deutschkurs endet heute um siebzehn Uhr.", exampleKo: "독일어 수업은 오늘 17시에 끝난다." },
+    { id: "d1-76", cat: "사람·생활", type: "noun", article: "der", word: "Mann", plural: "die Männer", meaning: "남자, 남편", example: "Der Mann dort ist mein Deutschlehrer.", exampleKo: "저기 있는 남자는 내 독일어 선생님이다." },
+    { id: "d1-77", cat: "사람·생활", type: "noun", article: "die", word: "Frau", plural: "die Frauen", meaning: "여자, 아내, ~씨(존칭)", example: "Guten Tag, Frau Weber! Wie geht es Ihnen?", exampleKo: "안녕하세요, 베버 씨! 어떻게 지내세요?" },
+    { id: "d1-78", cat: "사람·생활", type: "noun", article: "der", word: "Junge", plural: "die Jungen", meaning: "소년, 남자아이", example: "Der Junge spielt gern Fußball im Park.", exampleKo: "그 남자아이는 공원에서 축구하는 것을 좋아한다." },
+    { id: "d1-79", cat: "사람·생활", type: "noun", article: "das", word: "Mädchen", plural: "die Mädchen", meaning: "소녀, 여자아이 (-chen 중성!)", example: "Das Mädchen liest ein dickes Buch.", exampleKo: "그 여자아이는 두꺼운 책을 읽고 있다." },
+    { id: "d1-80", cat: "사람·생활", type: "noun", article: "das", word: "Land", plural: "die Länder", meaning: "나라, 시골", example: "Deutschland ist ein interessantes Land.", exampleKo: "독일은 흥미로운 나라다." },
+    { id: "d1-81", cat: "사람·생활", type: "noun", article: "die", word: "Heimat", plural: "-", meaning: "고향, 조국", example: "Meine Heimat ist Südkorea.", exampleKo: "내 고향은 대한민국이다." },
+    { id: "d1-82", cat: "사람·생활", type: "noun", article: "das", word: "Ausland", plural: "-", meaning: "외국, 해외 (im Ausland)", example: "Ich möchte ein Jahr im Ausland studieren.", exampleKo: "나는 1년 동안 해외에서 유학하고 싶다." },
+    { id: "d1-83", cat: "학습·학교", type: "noun", article: "der", word: "Kurs", plural: "die Kurse", meaning: "강좌, 코스, 수업", example: "Unser Kurs fängt am Montag an.", exampleKo: "우리 수업은 월요일에 시작한다." },
+    { id: "d1-84", cat: "학습·학교", type: "noun", article: "der", word: "Unterricht", plural: "-", meaning: "수업, 강의", example: "Im Unterricht sprechen wir nur Deutsch.", exampleKo: "수업 시간에는 독일어만 사용한다." },
+    { id: "d1-85", cat: "학습·학교", type: "noun", article: "die", word: "Klasse", plural: "die Klassen", meaning: "학급, 반, 등급", example: "In meiner Klasse sind zwölf Personen.", exampleKo: "우리 반에는 열두 명이 있다." },
+    { id: "d1-86", cat: "학습·학교", type: "noun", article: "die", word: "Prüfung", plural: "die Prüfungen", meaning: "시험, 자격시험", example: "Im Februar mache ich die B2-Prüfung.", exampleKo: "2월에 나는 B2 시험을 본다." },
+    { id: "d1-87", cat: "학습·학교", type: "noun", article: "der", word: "Test", plural: "die Tests", meaning: "테스트, 쪽지시험", example: "Heute schreiben wir einen kurzen Test.", exampleKo: "오늘 우리는 짧은 테스트를 본다." },
+    { id: "d1-88", cat: "학습·학교", type: "noun", article: "die", word: "Aufgabe", plural: "die Aufgaben", meaning: "과제, 문제, 임무", example: "Diese Aufgabe ist ganz leicht.", exampleKo: "이 문제는 아주 쉽다." },
+    { id: "d1-89", cat: "학습·학교", type: "noun", article: "das", word: "Beispiel", plural: "die Beispiele", meaning: "예시, 보기", example: "Kannst du mir ein Beispiel geben?", exampleKo: "나에게 예시를 하나 들어줄 수 있니?" },
+    { id: "d1-90", cat: "학습·학교", type: "noun", article: "der", word: "Text", plural: "die Texte", meaning: "글, 지문, 텍스트", example: "Lies bitte den Text noch einmal laut!", exampleKo: "그 지문을 큰 소리로 한 번 더 읽어 봐!" },
+    { id: "d1-91", cat: "학습·학교", type: "noun", article: "der", word: "Brief", plural: "die Briefe", meaning: "편지", example: "Ich schreibe meiner Freundin einen Brief.", exampleKo: "나는 친구에게 편지를 쓴다." },
+    { id: "d1-92", cat: "학습·학교", type: "noun", article: "die", word: "Zeitung", plural: "die Zeitungen", meaning: "신문", example: "Mein Vater liest morgens immer die Zeitung.", exampleKo: "우리 아버지는 아침에 항상 신문을 읽으신다." },
+    { id: "d1-93", cat: "학습·학교", type: "noun", article: "das", word: "Papier", plural: "die Papiere", meaning: "종이 / (복수) 서류", example: "Hast du ein Blatt Papier für mich?", exampleKo: "나 줄 종이 한 장 있니?" },
+    { id: "d1-94", cat: "학습·학교", type: "noun", article: "der", word: "Stift", plural: "die Stifte", meaning: "펜, 필기구", example: "Ich brauche einen blauen Stift.", exampleKo: "나는 파란 펜이 하나 필요하다." },
+    { id: "d1-95", cat: "학습·학교", type: "noun", article: "der", word: "Bleistift", plural: "die Bleistifte", meaning: "연필", example: "Schreib die Antwort erst mit Bleistift.", exampleKo: "답은 먼저 연필로 써 봐." }
   ],
 
   grammar: {

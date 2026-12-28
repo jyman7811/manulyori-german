@@ -89,7 +89,34 @@ window.DEUTSCH_DAYS[3] = {
     { id: "d3-67", cat: "전치사·부정·부사", type: "adj", article: "", word: "kein", extra: "부정관사·무관사 명사 부정 (keine/keinen...)", meaning: "어떤 ~도 없는", example: "Heute habe ich leider keine Zeit für dich.", exampleKo: "오늘은 유감스럽게도 널 위한 시간이 없어." },
     { id: "d3-68", cat: "전치사·부정·부사", type: "adv", article: "", word: "nie", extra: "빈도 0% (반대: immer)", meaning: "결코 ~않다", example: "Ich vergesse nie den Artikel eines Wortes!", exampleKo: "나는 단어의 관사를 절대 잊지 않는다!" },
     { id: "d3-69", cat: "전치사·부정·부사", type: "adv", article: "", word: "selten", extra: "반대: oft", meaning: "드물게, 거의 ~않다", example: "Ich sehe sehr selten fern.", exampleKo: "나는 TV를 아주 드물게 본다." },
-    { id: "d3-70", cat: "전치사·부정·부사", type: "adj", article: "", word: "pünktlich", extra: "반대: unpünktlich / zu spät", meaning: "제시간에, 시간을 잘 지키는", example: "Komm bitte pünktlich zur Party!", exampleKo: "파티에 제시간에 맞춰 와!" }
+    { id: "d3-70", cat: "전치사·부정·부사", type: "adj", article: "", word: "pünktlich", extra: "반대: unpünktlich / zu spät", meaning: "제시간에, 시간을 잘 지키는", example: "Komm bitte pünktlich zur Party!", exampleKo: "파티에 제시간에 맞춰 와!" },
+
+    // 5. A1 집·도시·필수 분리동사 확장 (25)
+    { id: "d3-71", cat: "집·취미·장소", type: "noun", article: "das", word: "Sofa", plural: "die Sofas", meaning: "소파", example: "Abends lese ich gern auf dem Sofa.", exampleKo: "저녁에 나는 소파에서 책 읽는 것을 좋아한다." },
+    { id: "d3-72", cat: "집·취미·장소", type: "noun", article: "der", word: "Schrank", plural: "die Schränke", meaning: "장롱, 수납장", example: "Die Jacke hängt im Schrank.", exampleKo: "그 재킷은 옷장 안에 걸려 있다." },
+    { id: "d3-73", cat: "집·취미·장소", type: "noun", article: "der", word: "Kühlschrank", plural: "die Kühlschränke", meaning: "냉장고", example: "Die Milch steht im Kühlschrank.", exampleKo: "우유는 냉장고 안에 있다." },
+    { id: "d3-74", cat: "집·취미·장소", type: "noun", article: "die", word: "Lampe", plural: "die Lampen", meaning: "램프, 전등", example: "Die Lampe über dem Tisch ist sehr hell.", exampleKo: "식탁 위 전등은 아주 밝다." },
+    { id: "d3-75", cat: "집·취미·장소", type: "noun", article: "der", word: "Fernseher", plural: "die Fernseher", meaning: "텔레비전(기기)", example: "In meinem Zimmer habe ich keinen Fernseher.", exampleKo: "내 방에는 TV가 없다." },
+    { id: "d3-76", cat: "집·취미·장소", type: "noun", article: "der", word: "Balkon", plural: "die Balkone", meaning: "발코니, 베란다", example: "Im Sommer frühstücken wir auf dem Balkon.", exampleKo: "여름에 우리는 발코니에서 아침을 먹는다." },
+    { id: "d3-77", cat: "집·취미·장소", type: "noun", article: "der", word: "Garten", plural: "die Gärten", meaning: "정원, 마당", example: "Im Garten wachsen viele rote Blumen.", exampleKo: "정원에는 빨간 꽃들이 많이 자란다." },
+    { id: "d3-78", cat: "집·취미·장소", type: "noun", article: "der", word: "Keller", plural: "die Keller", meaning: "지하실, 창고", example: "Mein Fahrrad steht unten im Keller.", exampleKo: "내 자전거는 아래 지하실에 세워져 있다." },
+    { id: "d3-79", cat: "집·취미·장소", type: "noun", article: "die", word: "Miete", plural: "die Mieten", meaning: "집세, 월세", example: "Die Miete in München ist leider sehr hoch.", exampleKo: "뮌헨의 집세는 아쉽게도 매우 비싸다." },
+    { id: "d3-80", cat: "분리·비분리동사", type: "verb", article: "", word: "mieten", extra: "mietet / hat gemietet (+4격)", meaning: "임대하다, 세 들다", example: "Wir möchten eine kleine Wohnung im Zentrum mieten.", exampleKo: "우리는 시내 중심에 작은 아파트를 세 얻고 싶다." },
+    { id: "d3-81", cat: "집·취미·장소", type: "noun", article: "die", word: "Post", plural: "-", meaning: "우체국, 우편물", example: "Ich muss heute noch kurz zur Post gehen.", exampleKo: "오늘 나는 우체국에 잠깐 들러야 한다." },
+    { id: "d3-82", cat: "집·취미·장소", type: "noun", article: "die", word: "Bank", plural: "die Banken (은행) / die Bänke (벤치)", meaning: "은행 / 공원 벤치", example: "Die Bank macht um achtzehn Uhr zu.", exampleKo: "은행은 18시에 문을 닫는다." },
+    { id: "d3-83", cat: "집·취미·장소", type: "noun", article: "die", word: "Polizei", plural: "-", meaning: "경찰, 경찰서", example: "Im Notfall ruft man sofort die Polizei an.", exampleKo: "비상시에는 즉시 경찰에 전화한다." },
+    { id: "d3-84", cat: "집·취미·장소", type: "noun", article: "die", word: "Bäckerei", plural: "die Bäckereien", meaning: "빵집, 베이커리", example: "Morgens kaufe ich frische Brötchen in der Bäckerei.", exampleKo: "아침에 나는 빵집에서 신선한 롤빵을 산다." },
+    { id: "d3-85", cat: "집·취미·장소", type: "noun", article: "das", word: "Schwimmbad", plural: "die Schwimmbäder", meaning: "수영장", example: "Am Samstag gehen wir zusammen ins Schwimmbad.", exampleKo: "토요일에 우리는 함께 수영장에 간다." },
+    { id: "d3-86", cat: "집·취미·장소", type: "noun", article: "die", word: "Bibliothek", plural: "die Bibliotheken", meaning: "도서관", example: "In der Bibliothek kann ich sehr ruhig lernen.", exampleKo: "도서관에서는 아주 조용하게 공부할 수 있다." },
+    { id: "d3-87", cat: "집·취미·장소", type: "noun", article: "das", word: "Zentrum", plural: "die Zentren", meaning: "중심가, 시내 중심", example: "Vom Bahnhof sind es fünf Minuten bis ins Zentrum.", exampleKo: "기차역에서 시내 중심까지는 5분 거리다." },
+    { id: "d3-88", cat: "분리·비분리동사", type: "verb", article: "", word: "abholen", extra: "holt ab / hat abgeholt (분리, +4격)", meaning: "마중 나가다, 픽업하다", example: "Ich hole dich um sechs Uhr am Bahnhof ab.", exampleKo: "6시에 기차역으로 너를 마중 나갈게." },
+    { id: "d3-89", cat: "분리·비분리동사", type: "verb", article: "", word: "mitnehmen", extra: "불규칙(e→imm, 분리) · du nimmst mit, er nimmt mit / hat mitgenommen (+4격)", meaning: "가지고 가다, 데려가다", example: "Nimm bitte deinen Regenschirm mit!", exampleKo: "우산 꼭 챙겨 가!" },
+    { id: "d3-90", cat: "분리·비분리동사", type: "verb", article: "", word: "anmachen", extra: "macht an / hat angemacht (분리, +4격)", meaning: "(불·기기를) 켜다", example: "Es ist dunkel — mach bitte das Licht an.", exampleKo: "어두우니까 불 좀 켜 줘." },
+    { id: "d3-91", cat: "분리·비분리동사", type: "verb", article: "", word: "ausmachen", extra: "macht aus / hat ausgemacht (분리, +4격)", meaning: "(불·기기를) 끄다", example: "Vergiss nicht, das Licht auszumachen!", exampleKo: "불 끄는 거 잊지 마!" },
+    { id: "d3-92", cat: "분리·비분리동사", type: "verb", article: "", word: "aufhören", extra: "hört auf / hat aufgehört (분리, mit +3격)", meaning: "그만두다, 멈추다", example: "Wann hört der Regen endlich auf?", exampleKo: "비가 언제쯤 드디어 그칠까?" },
+    { id: "d3-93", cat: "분리·비분리동사", type: "verb", article: "", word: "einziehen", extra: "불규칙(분리) · zieht ein / ist eingezogen", meaning: "(새집에) 입주하다", example: "Am ersten Mai ziehen wir in die neue Wohnung ein.", exampleKo: "5월 1일에 우리는 새 아파트로 입주한다." },
+    { id: "d3-94", cat: "전치사·부정·부사", type: "prep", article: "", word: "über", extra: "3격(정지) / 4격(이동·주제)", meaning: "~위에, ~에 대하여", example: "Wir sprechen heute über unsere Reise.", exampleKo: "오늘 우리는 우리의 여행에 대해 이야기한다." },
+    { id: "d3-95", cat: "전치사·부정·부사", type: "prep", article: "", word: "unter", extra: "3격(정지) / 4격(이동)", meaning: "~아래에, ~미만", example: "Die Katze schläft ruhig unter dem Tisch.", exampleKo: "고양이가 식탁 아래에서 조용히 자고 있다." }
   ],
 
   grammar: {

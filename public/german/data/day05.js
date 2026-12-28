@@ -92,7 +92,34 @@ window.DEUTSCH_DAYS[5] = {
     { id: "d5-72", cat: "감정·상태·동사", type: "verb", article: "", word: "untersuchen", extra: "untersucht / hat untersucht (비분리, +4격)", meaning: "진찰하다, 조사하다", example: "Der Arzt hat meinen Hals gründlich untersucht.", exampleKo: "의사가 내 목을 꼼꼼히 진찰했다." },
     { id: "d5-73", cat: "감정·상태·동사", type: "verb", article: "", word: "hoffen", extra: "hofft / hat gehofft", meaning: "바라다, 희망하다", example: "Ich hoffe, es geht dir bald wieder besser!", exampleKo: "네가 곧 다시 괜찮아지길 바라!" },
     { id: "d5-74", cat: "감정·상태·동사", type: "verb", article: "", word: "glauben", extra: "glaubt / hat geglaubt (+3격 사람)", meaning: "믿다, (~라고) 생각하다", example: "Ich glaube, er hatte gestern einfach viel Stress.", exampleKo: "내 생각엔 그가 어제 그냥 스트레스가 많았던 것 같아." },
-    { id: "d5-75", cat: "감정·상태·동사", type: "verb", article: "", word: "meinen", extra: "meint / hat gemeint", meaning: "의미하다, 생각하다 (Was meinst du?)", example: "Was meinst du zu meinem Plan?", exampleKo: "내 계획에 대해 어떻게 생각하니?" }
+    { id: "d5-75", cat: "감정·상태·동사", type: "verb", article: "", word: "meinen", extra: "meint / hat gemeint", meaning: "의미하다, 생각하다 (Was meinst du?)", example: "Was meinst du zu meinem Plan?", exampleKo: "내 계획에 대해 어떻게 생각하니?" },
+
+    // 4. A1 12개월·시간·핵심 형용사 확장 (25)
+    { id: "d5-76", cat: "월·시간·상태", type: "noun", article: "der", word: "Januar", plural: "-", meaning: "1월 (im Januar)", example: "Im Januar ist es in Deutschland oft sehr kalt.", exampleKo: "1월에 독일은 자주 매우 춥다." },
+    { id: "d5-77", cat: "월·시간·상태", type: "noun", article: "der", word: "Februar", plural: "-", meaning: "2월 (im Februar)", example: "Ende Februar habe ich meine große Deutschprüfung.", exampleKo: "2월 말에 나는 큰 독일어 시험이 있다." },
+    { id: "d5-78", cat: "월·시간·상태", type: "noun", article: "der", word: "März", plural: "-", meaning: "3월 (im März)", example: "Im März fängt langsam der Frühling an.", exampleKo: "3월에는 서서히 봄이 시작된다." },
+    { id: "d5-79", cat: "월·시간·상태", type: "noun", article: "der", word: "April", plural: "-", meaning: "4월 (im April)", example: "Im April wechselt das Wetter sehr oft.", exampleKo: "4월에는 날씨가 아주 자주 바뀐다." },
+    { id: "d5-80", cat: "월·시간·상태", type: "noun", article: "der", word: "Mai", plural: "-", meaning: "5월 (im Mai)", example: "Im Mai blühen überall im Park die Blumen.", exampleKo: "5월에는 공원 어디에나 꽃이 핀다." },
+    { id: "d5-81", cat: "월·시간·상태", type: "noun", article: "der", word: "Juni", plural: "-", meaning: "6월 (im Juni)", example: "Im Juni sind die Tage am längsten.", exampleKo: "6월에는 낮이 가장 길다." },
+    { id: "d5-82", cat: "월·시간·상태", type: "noun", article: "der", word: "Juli", plural: "-", meaning: "7월 (im Juli)", example: "Im Juli fahren viele Familien ans Meer.", exampleKo: "7월에는 많은 가족이 바다로 휴가를 간다." },
+    { id: "d5-83", cat: "월·시간·상태", type: "noun", article: "der", word: "August", plural: "-", meaning: "8월 (im August)", example: "Im August war es dieses Jahr besonders heiß.", exampleKo: "올해 8월은 특히 더웠다." },
+    { id: "d5-84", cat: "월·시간·상태", type: "noun", article: "der", word: "September", plural: "-", meaning: "9월 (im September)", example: "Im September beginnt in München das Oktoberfest.", exampleKo: "9월에 뮌헨에서는 옥토버페스트가 시작된다." },
+    { id: "d5-85", cat: "월·시간·상태", type: "noun", article: "der", word: "Oktober", plural: "-", meaning: "10월 (im Oktober)", example: "Im Oktober ist die Luft kühl und klar.", exampleKo: "10월에는 공기가 서늘하고 맑다." },
+    { id: "d5-86", cat: "월·시간·상태", type: "noun", article: "der", word: "November", plural: "-", meaning: "11월 (im November)", example: "Im November wird es schon um siebzehn Uhr dunkel.", exampleKo: "11월에는 벌써 17시에 어두워진다." },
+    { id: "d5-87", cat: "월·시간·상태", type: "noun", article: "der", word: "Dezember", plural: "-", meaning: "12월 (im Dezember)", example: "Im Dezember gibt es in jeder Stadt einen Weihnachtsmarkt.", exampleKo: "12월에는 모든 도시에 크리스마스 마켓이 열린다." },
+    { id: "d5-88", cat: "월·시간·상태", type: "noun", article: "das", word: "Datum", plural: "die Daten", meaning: "날짜 / (복수) 데이터", example: "Welches Datum haben wir heute?", exampleKo: "오늘이 몇 월 며칠인가요?" },
+    { id: "d5-89", cat: "월·시간·상태", type: "noun", article: "der", word: "Anfang", plural: "die Anfänge", meaning: "시작, 초반 (반대: das Ende)", example: "Aller Anfang ist schwer, aber es lohnt sich!", exampleKo: "모든 시작은 어렵지만 그럴 가치가 있다!" },
+    { id: "d5-90", cat: "월·시간·상태", type: "noun", article: "das", word: "Ende", plural: "die Enden", meaning: "끝, 말미", example: "Am Ende des Films waren alle sehr glücklich.", exampleKo: "영화 끝부분에는 모두가 매우 행복했다." },
+    { id: "d5-91", cat: "월·시간·상태", type: "noun", article: "die", word: "Sekunde", plural: "die Sekunden", meaning: "초 (시간 단위)", example: "Warte bitte eine Sekunde, ich bin gleich fertig!", exampleKo: "1초만 기다려 줘, 금방 끝나!" },
+    { id: "d5-92", cat: "월·시간·상태", type: "adj", article: "", word: "lang", extra: "반대: kurz · 비교: länger", meaning: "긴, 오랫동안", example: "Der Weg zum Bahnhof war länger als gedacht.", exampleKo: "기차역 가는 길은 생각보다 더 길었다." },
+    { id: "d5-93", cat: "월·시간·상태", type: "adj", article: "", word: "kurz", extra: "반대: lang · 비교: kürzer", meaning: "짧은, 잠깐", example: "Ich mache jetzt eine kurze Pause.", exampleKo: "나는 지금 잠깐 휴식을 취한다." },
+    { id: "d5-94", cat: "월·시간·상태", type: "adj", article: "", word: "hoch", extra: "비교: höher / am höchsten", meaning: "높은", example: "Der Berg ist über dreitausend Meter hoch.", exampleKo: "그 산은 높이가 3,000미터가 넘는다." },
+    { id: "d5-95", cat: "월·시간·상태", type: "adj", article: "", word: "hell", extra: "반대: dunkel", meaning: "밝은, 환한", example: "Das Zimmer hat große Fenster und ist schön hell.", exampleKo: "그 방은 창문이 크고 예쁘게 환하다." },
+    { id: "d5-96", cat: "월·시간·상태", type: "adj", article: "", word: "dunkel", extra: "반대: hell", meaning: "어두운, 짙은", example: "Im Winter ist es morgens noch ganz dunkel.", exampleKo: "겨울에는 아침에도 아직 완전히 어둡다." },
+    { id: "d5-97", cat: "월·시간·상태", type: "adj", article: "", word: "voll", extra: "반대: leer", meaning: "가득 찬, 붐비는", example: "Die U-Bahn war heute Morgen total voll.", exampleKo: "오늘 아침 지하철은 완전히 만원이었다." },
+    { id: "d5-98", cat: "월·시간·상태", type: "adj", article: "", word: "leer", extra: "반대: voll", meaning: "텅 빈", example: "Mein Glas ist leer — ich hole noch Wasser.", exampleKo: "내 잔이 비었네 — 물 좀 더 가져올게." },
+    { id: "d5-99", cat: "월·시간·상태", type: "adj", article: "", word: "fertig", extra: "형용사 (mit +3격)", meaning: "끝난, 준비된, 다 된", example: "Bist du schon mit den Hausaufgaben fertig?", exampleKo: "너 벌써 숙제 다 끝났니?" },
+    { id: "d5-100", cat: "월·시간·상태", type: "adj", article: "", word: "kaputt", extra: "형용사", meaning: "고장 난, 부서진", example: "Mein altes Fahrrad ist leider kaputt.", exampleKo: "내 낡은 자전거가 아쉽게도 고장 났다." }
   ],
 
   grammar: {

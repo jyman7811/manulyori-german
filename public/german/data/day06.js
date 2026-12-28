@@ -89,7 +89,34 @@ window.DEUTSCH_DAYS[6] = {
     { id: "d6-67", cat: "실전 생활 동사", type: "verb", article: "", word: "funktionieren", extra: "funktioniert / hat funktioniert (-ieren)", meaning: "작동하다, 잘 되다", example: "Die Heizung in meinem Zimmer funktioniert leider nicht.", exampleKo: "제 방 난방기가 아쉽게도 작동하지 않습니다." },
     { id: "d6-68", cat: "실전 생활 동사", type: "verb", article: "", word: "reparieren", extra: "repariert / hat repariert (-ieren, +4격)", meaning: "수리하다, 고치다", example: "Wann können Sie mein Fahrrad reparieren?", exampleKo: "제 자전거를 언제 수리해 주실 수 있나요?" },
     { id: "d6-69", cat: "실전 생활 동사", type: "verb", article: "", word: "frühstücken", extra: "frühstückt / hat gefrühstückt (비분리!)", meaning: "아침 식사를 하다", example: "Im Hotel haben wir um acht Uhr gemütlich gefrühstückt.", exampleKo: "호텔에서 우리는 8시에 여유롭게 아침을 먹었다." },
-    { id: "d6-70", cat: "실전 생활 동사", type: "verb", article: "", word: "übernachten", extra: "übernachtet / hat übernachtet (비분리!)", meaning: "숙박하다, 하룻밤 묵다", example: "Wir haben zwei Nächte in einem Hotel am Meer übernachtet.", exampleKo: "우리는 바닷가 호텔에서 2박을 묵었다." }
+    { id: "d6-70", cat: "실전 생활 동사", type: "verb", article: "", word: "übernachten", extra: "übernachtet / hat übernachtet (비분리!)", meaning: "숙박하다, 하룻밤 묵다", example: "Wir haben zwei Nächte in einem Hotel am Meer übernachtet.", exampleKo: "우리는 바닷가 호텔에서 2박을 묵었다." },
+
+    // 4. A1 생활용품·직장·쇼핑·소통 확장 (25)
+    { id: "d6-71", cat: "생활·직장·쇼핑", type: "noun", article: "die", word: "Brille", plural: "die Brillen", meaning: "안경", example: "Ohne meine Brille kann ich den Text nicht lesen.", exampleKo: "안경 없이는 그 글을 읽을 수 없다." },
+    { id: "d6-72", cat: "생활·직장·쇼핑", type: "noun", article: "der", word: "Regenschirm", plural: "die Regenschirme", meaning: "우산", example: "Es regnet! Hast du einen Regenschirm dabei?", exampleKo: "비 와! 우산 챙겨 왔니?" },
+    { id: "d6-73", cat: "생활·직장·쇼핑", type: "noun", article: "das", word: "Handtuch", plural: "die Handtücher", meaning: "수건, 타월", example: "Im Hotel liegen frische Handtücher im Bad.", exampleKo: "호텔 욕실에는 깨끗한 수건이 놓여 있다." },
+    { id: "d6-74", cat: "생활·직장·쇼핑", type: "noun", article: "die", word: "Seife", plural: "die Seifen", meaning: "비누", example: "Wir brauchen noch Seife aus dem Supermarkt.", exampleKo: "슈퍼마켓에서 비누도 사야 한다." },
+    { id: "d6-75", cat: "생활·직장·쇼핑", type: "noun", article: "der", word: "Kugelschreiber", plural: "die Kugelschreiber", meaning: "볼펜 (줄임: der Kuli)", example: "Haben Sie bitte einen Kugelschreiber für die Unterschrift?", exampleKo: "서명할 볼펜 하나 있을까요?" },
+    { id: "d6-76", cat: "생활·직장·쇼핑", type: "noun", article: "der", word: "Drucker", plural: "die Drucker", meaning: "프린터", example: "Der Drucker im Büro funktioniert heute leider nicht.", exampleKo: "사무실 프린터가 오늘 아쉽게도 작동하지 않는다." },
+    { id: "d6-77", cat: "생활·직장·쇼핑", type: "noun", article: "das", word: "Telefon", plural: "die Telefone", meaning: "전화기, 전화", example: "Entschuldigung, das Telefon klingelt gerade!", exampleKo: "죄송합니다, 지금 전화가 울리네요!" },
+    { id: "d6-78", cat: "생활·직장·쇼핑", type: "noun", article: "der", word: "Anruf", plural: "die Anrufe", meaning: "전화(통화), 연락", example: "Vielen Dank für Ihren schnellen Anruf!", exampleKo: "빠르게 전화 주셔서 정말 감사합니다!" },
+    { id: "d6-79", cat: "생활·직장·쇼핑", type: "noun", article: "die", word: "Information", plural: "die Informationen", meaning: "정보, 안내 (줄임: die Info)", example: "Wo bekomme ich Informationen über den Zug?", exampleKo: "기차에 대한 정보는 어디서 얻을 수 있나요?" },
+    { id: "d6-80", cat: "생활·직장·쇼핑", type: "noun", article: "die", word: "Hilfe", plural: "die Hilfen", meaning: "도움", example: "Vielen Dank für deine große Hilfe!", exampleKo: "크게 도와줘서 정말 고마워!" },
+    { id: "d6-81", cat: "생활·직장·쇼핑", type: "noun", article: "die", word: "Kasse", plural: "die Kassen", meaning: "계산대, 매표소", example: "An der Kasse müssen wir kurz warten.", exampleKo: "계산대에서 우리는 잠깐 기다려야 한다." },
+    { id: "d6-82", cat: "생활·직장·쇼핑", type: "noun", article: "das", word: "Angebot", plural: "die Angebote", meaning: "특가, 제안, 상품", example: "Diese Jacke ist heute im Angebot!", exampleKo: "이 재킷 오늘 할인 행사 중이에요!" },
+    { id: "d6-83", cat: "생활·직장·쇼핑", type: "noun", article: "die", word: "Quittung", plural: "die Quittungen", meaning: "영수증 (교환·환불용)", example: "Bewahren Sie die Quittung bitte für den Umtausch auf.", exampleKo: "교환을 위해 영수증을 꼭 보관해 주세요." },
+    { id: "d6-84", cat: "생활·직장·쇼핑", type: "noun", article: "das", word: "Konto", plural: "die Konten", meaning: "은행 계좌, 계정", example: "In Deutschland brauche ich zuerst ein Bankkonto.", exampleKo: "독일에서는 먼저 은행 계좌가 필요하다." },
+    { id: "d6-85", cat: "생활·직장·쇼핑", type: "noun", article: "das", word: "Bargeld", plural: "-", meaning: "현금", example: "In kleinen Cafés braucht man in Deutschland oft Bargeld.", exampleKo: "독일의 작은 카페에서는 자주 현금이 필요하다." },
+    { id: "d6-86", cat: "생활·직장·쇼핑", type: "noun", article: "der", word: "Job", plural: "die Jobs", meaning: "일자리, 아르바이트, 직장", example: "Mein neuer Job in der Firma macht mir viel Spaß.", exampleKo: "회사의 새 일이 아주 재미있다." },
+    { id: "d6-87", cat: "생활·직장·쇼핑", type: "noun", article: "das", word: "Praktikum", plural: "die Praktika", meaning: "인턴십, 실습", example: "Im Sommer macht meine Schwester ein Praktikum in Berlin.", exampleKo: "여름에 내 여동생은 베를린에서 인턴십을 한다." },
+    { id: "d6-88", cat: "실전 생활 동사", type: "verb", article: "", word: "verdienen", extra: "verdient / hat verdient (비분리, +4격)", meaning: "(돈을) 벌다, (~할) 가치가 있다", example: "In diesem Beruf verdient man ganz gut.", exampleKo: "이 직업은 수입이 꽤 괜찮다." },
+    { id: "d6-89", cat: "실전 생활 동사", type: "verb", article: "", word: "benutzen", extra: "benutzt / hat benutzt (비분리, +4격)", meaning: "사용하다, 이용하다", example: "Darf ich hier kurz das WLAN benutzen?", exampleKo: "여기서 잠깐 와이파이를 써도 될까요?" },
+    { id: "d6-90", cat: "실전 생활 동사", type: "verb", article: "", word: "drucken", extra: "druckt / hat gedruckt (+4격)", meaning: "인쇄하다, 출력하다", example: "Kannst du bitte das Formular zweimal drucken?", exampleKo: "그 서식 두 장만 출력해 줄 수 있니?" },
+    { id: "d6-91", cat: "실전 생활 동사", type: "verb", article: "", word: "senden", extra: "sendet / hat gesendet (+3격 +4격)", meaning: "보내다, 전송하다", example: "Ich sende Ihnen die Dokumente heute per E-Mail.", exampleKo: "오늘 이메일로 서류를 보내 드리겠습니다." },
+    { id: "d6-92", cat: "실전 생활 동사", type: "verb", article: "", word: "empfehlen", extra: "불규칙(e→ie, 비분리) · du empfiehlst, er empfiehlt / hat empfohlen (+3격 +4격)", meaning: "추천하다", example: "Welches Gericht können Sie mir heute empfehlen?", exampleKo: "오늘 어떤 요리를 추천해 주실 수 있나요?" },
+    { id: "d6-93", cat: "생활·직장·쇼핑", type: "adj", article: "", word: "braun", extra: "색깔 형용사", meaning: "갈색의", example: "Die braunen Schuhe passen perfekt zu der Hose.", exampleKo: "그 갈색 구두는 바지와 완벽하게 어울린다." },
+    { id: "d6-94", cat: "생활·직장·쇼핑", type: "adj", article: "", word: "grau", extra: "색깔 형용사", meaning: "회색의", example: "Im November ist der Himmel oft grau.", exampleKo: "11월에는 하늘이 자주 잿빛(회색)이다." },
+    { id: "d6-95", cat: "생활·직장·쇼핑", type: "adj", article: "", word: "geöffnet", extra: "반대: geschlossen", meaning: "열려 있는, 영업 중인", example: "Die Bäckerei ist schon ab sechs Uhr geöffnet.", exampleKo: "빵집은 벌써 아침 6시부터 영업한다." }
   ],
 
   grammar: {

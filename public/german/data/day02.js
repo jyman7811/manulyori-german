@@ -89,7 +89,34 @@ window.DEUTSCH_DAYS[2] = {
     { id: "d2-67", cat: "형용사·부사", type: "adv", article: "", word: "hier", extra: "장소 부사", meaning: "여기", example: "Bleib bitte kurz hier!", exampleKo: "잠깐 여기 있어 줘!" },
     { id: "d2-68", cat: "형용사·부사", type: "adv", article: "", word: "dort", extra: "장소 부사", meaning: "저기, 거기", example: "Dort links ist schon der Supermarkt.", exampleKo: "저기 왼쪽에 벌써 슈퍼마켓이 있어요." },
     { id: "d2-69", cat: "형용사·부사", type: "adv", article: "", word: "jetzt", extra: "시간 부사", meaning: "지금", example: "Wir müssen jetzt sofort losgehen!", exampleKo: "우리 지금 당장 출발해야 해!" },
-    { id: "d2-70", cat: "형용사·부사", type: "adv", article: "", word: "sofort", extra: "시간 부사", meaning: "즉시, 당장", example: "Ich komme sofort!", exampleKo: "나 지금 바로 갈게!" }
+    { id: "d2-70", cat: "형용사·부사", type: "adv", article: "", word: "sofort", extra: "시간 부사", meaning: "즉시, 당장", example: "Ich komme sofort!", exampleKo: "나 지금 바로 갈게!" },
+
+    // 5. A1 음식·음료·가족 확장 (25)
+    { id: "d2-71", cat: "음식·쇼핑", type: "noun", article: "das", word: "Fleisch", plural: "-", meaning: "고기", example: "Ich esse nicht oft Fleisch, lieber Gemüse.", exampleKo: "나는 고기는 자주 먹지 않고 채소를 더 좋아한다." },
+    { id: "d2-72", cat: "음식·쇼핑", type: "noun", article: "der", word: "Fisch", plural: "die Fische", meaning: "생선, 물고기", example: "In Hamburg gibt es sehr frischen Fisch.", exampleKo: "함부르크에는 아주 신선한 생선이 있다." },
+    { id: "d2-73", cat: "음식·쇼핑", type: "noun", article: "das", word: "Ei", plural: "die Eier", meaning: "달걀, 알", example: "Zum Frühstück esse ich gern ein Ei.", exampleKo: "아침 식사로 나는 달걀 하나 먹는 것을 좋아한다." },
+    { id: "d2-74", cat: "음식·쇼핑", type: "noun", article: "das", word: "Salz", plural: "die Salze", meaning: "소금", example: "Kannst du mir bitte das Salz geben?", exampleKo: "소금 좀 건네줄 수 있니?" },
+    { id: "d2-75", cat: "음식·쇼핑", type: "noun", article: "der", word: "Zucker", plural: "-", meaning: "설탕", example: "Ich trinke meinen Tee immer ohne Zucker.", exampleKo: "나는 차를 항상 설탕 없이 마신다." },
+    { id: "d2-76", cat: "음식·쇼핑", type: "noun", article: "die", word: "Butter", plural: "-", meaning: "버터", example: "Wir brauchen noch Brot und Butter.", exampleKo: "우리는 빵과 버터가 더 필요하다." },
+    { id: "d2-77", cat: "음식·쇼핑", type: "noun", article: "das", word: "Öl", plural: "die Öle", meaning: "기름, 오일", example: "Für den Salat nehme ich gutes Olivenöl.", exampleKo: "샐러드에는 좋은 올리브유를 쓴다." },
+    { id: "d2-78", cat: "음식·쇼핑", type: "noun", article: "die", word: "Kartoffel", plural: "die Kartoffeln", meaning: "감자", example: "Deutsche essen wirklich sehr gern Kartoffeln.", exampleKo: "독일인들은 정말 감자를 아주 좋아한다." },
+    { id: "d2-79", cat: "음식·쇼핑", type: "noun", article: "der", word: "Reis", plural: "-", meaning: "쌀, 밥", example: "Zu Hause koche ich meistens Reis.", exampleKo: "집에서 나는 주로 밥을 짓는다." },
+    { id: "d2-80", cat: "음식·쇼핑", type: "noun", article: "die", word: "Nudel", plural: "die Nudeln", meaning: "면, 파스타 (주로 복수)", example: "Die Kinder essen am liebsten Nudeln mit Tomatensoße.", exampleKo: "아이들은 토마토소스 파스타를 제일 좋아한다." },
+    { id: "d2-81", cat: "음식·쇼핑", type: "noun", article: "die", word: "Suppe", plural: "die Suppen", meaning: "수프, 국", example: "Wenn es kalt ist, möchte ich eine heiße Suppe.", exampleKo: "추울 때는 뜨거운 수프가 먹고 싶다." },
+    { id: "d2-82", cat: "음식·쇼핑", type: "noun", article: "der", word: "Salat", plural: "die Salate", meaning: "샐러드", example: "Ich nehme bitte einen kleinen Salat.", exampleKo: "작은 샐러드 하나 주세요." },
+    { id: "d2-83", cat: "음식·쇼핑", type: "noun", article: "der", word: "Kuchen", plural: "die Kuchen", meaning: "케이크", example: "Am Sonntag essen wir Kaffee und Kuchen.", exampleKo: "일요일에 우리는 커피와 케이크를 먹는다." },
+    { id: "d2-84", cat: "음식·쇼핑", type: "noun", article: "die", word: "Tomate", plural: "die Tomaten", meaning: "토마토", example: "Die Tomaten auf dem Markt sind rot und süß.", exampleKo: "시장의 토마토들은 빨갛고 달다." },
+    { id: "d2-85", cat: "음식·쇼핑", type: "noun", article: "die", word: "Banane", plural: "die Bananen", meaning: "바나나", example: "Morgens esse ich schnell eine Banane.", exampleKo: "아침에 나는 빠르게 바나나 하나를 먹는다." },
+    { id: "d2-86", cat: "음식·쇼핑", type: "noun", article: "das", word: "Bier", plural: "die Biere", meaning: "맥주", example: "Möchtest du ein Bier oder lieber einen Saft?", exampleKo: "맥주 마실래, 아니면 주스가 더 좋아?" },
+    { id: "d2-87", cat: "음식·쇼핑", type: "noun", article: "der", word: "Wein", plural: "die Weine", meaning: "와인, 포도주", example: "Zum Abendessen trinken wir ein Glas Wein.", exampleKo: "저녁 식사에 우리는 와인 한 잔을 마신다." },
+    { id: "d2-88", cat: "음식·쇼핑", type: "noun", article: "der", word: "Saft", plural: "die Säfte", meaning: "주스", example: "Ich hätte gern einen Apfelsaft, bitte.", exampleKo: "사과주스 한 잔 주세요." },
+    { id: "d2-89", cat: "음식·쇼핑", type: "noun", article: "die", word: "Flasche", plural: "die Flaschen", meaning: "병", example: "Bring bitte eine Flasche Wasser mit!", exampleKo: "물 한 병 좀 챙겨 와!" },
+    { id: "d2-90", cat: "음식·쇼핑", type: "noun", article: "das", word: "Glas", plural: "die Gläser", meaning: "유리잔, 유리", example: "Darf ich ein Glas Wasser haben?", exampleKo: "물 한 잔 받을 수 있을까요?" },
+    { id: "d2-91", cat: "가족·도시·교통", type: "noun", article: "der", word: "Sohn", plural: "die Söhne", meaning: "아들", example: "Ihr Sohn geht schon in die Schule.", exampleKo: "그녀의 아들은 벌써 학교에 다닌다." },
+    { id: "d2-92", cat: "가족·도시·교통", type: "noun", article: "die", word: "Tochter", plural: "die Töchter", meaning: "딸", example: "Meine Tochter lernt gerade Klavier spielen.", exampleKo: "내 딸은 지금 피아노 치는 법을 배우고 있다." },
+    { id: "d2-93", cat: "가족·도시·교통", type: "noun", article: "die", word: "Oma", plural: "die Omas", meaning: "할머니 (= die Großmutter)", example: "Am Wochenende besuchen wir unsere Oma.", exampleKo: "주말에 우리는 할머니를 찾아뵙는다." },
+    { id: "d2-94", cat: "가족·도시·교통", type: "noun", article: "der", word: "Opa", plural: "die Opas", meaning: "할아버지 (= der Großvater)", example: "Mein Opa erzählt immer tolle Geschichten.", exampleKo: "우리 할아버지는 항상 멋진 이야기를 들려주신다." },
+    { id: "d2-95", cat: "가족·도시·교통", type: "noun", article: "das", word: "Baby", plural: "die Babys", meaning: "아기", example: "Sei bitte leise, das Baby schläft schon!", exampleKo: "아기가 벌써 자니까 조용히 해 줘!" }
   ],
 
   grammar: {

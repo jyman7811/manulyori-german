@@ -73,8 +73,9 @@
   let monologSeconds = 120;
   let monologInterval = null;
 
-  // Roadmap filter
+  // Roadmap & Day Picker UI state
   let roadmapPhase = "all";
+  let dayPickerPhase = "A1";
 
   // ---- Storage Helpers ----
   function loadState() {
@@ -988,8 +989,14 @@
   }
 
   function syncDayControls() {
-    const sel = document.getElementById("daySelect");
-    if (sel) sel.value = String(state.currentDay);
+    const pack = window.DEUTSCH_DAYS?.[state.currentDay];
+    const meta = ROADMAP.days.find((d) => d.day === state.currentDay);
+    const phase = pack?.phase || meta?.phase || "A1";
+    const phaseEl = document.getElementById("dayTriggerPhase");
+    const labelEl = document.getElementById("dayTriggerLabel");
+    if (phaseEl) phaseEl.textContent = phase;
+    if (labelEl) labelEl.textContent = `Day ${state.currentDay}`;
+
     const idx = availableDays.indexOf(state.currentDay);
     const prevBtn = document.getElementById("prevDayBtn");
     const nextBtn = document.getElementById("nextDayBtn");
@@ -997,24 +1004,127 @@
     if (nextBtn) nextBtn.disabled = idx < 0 || idx >= availableDays.length - 1;
   }
 
-  // ---- Topbar & Day Switcher (only ready days — zero disabled clutter!) ----
-  function initDaySwitcher() {
-    const sel = document.getElementById("daySelect");
-    sel.innerHTML = "";
-    availableDays.forEach((dayNum) => {
-      const pack = window.DEUTSCH_DAYS[dayNum];
-      const meta = ROADMAP.days.find((d) => d.day === dayNum);
-      const phase = pack?.phase || meta?.phase || "A1";
-      const opt = document.createElement("option");
-      opt.value = String(dayNum);
-      opt.textContent = `Day ${dayNum} · ${phase}`;
-      sel.appendChild(opt);
+  function renderDayPickerModal() {
+    const levelsEl = document.getElementById("dayPickerLevels");
+    const metaEl = document.getElementById("dayPickerMeta");
+    const gridEl = document.getElementById("dayPickerGrid");
+    if (!levelsEl || !gridEl) return;
+
+    const loadedMap = window.DEUTSCH_DAYS || {};
+    levelsEl.innerHTML = "";
+    ROADMAP.phases.forEach((p) => {
+      const phaseDays = ROADMAP.days.filter((d) => d.phase === p.id);
+      const readyCount = phaseDays.filter((d) => Boolean(loadedMap[d.day])).length;
+      const doneCount = phaseDays.filter((d) => Boolean(state.completedDays[d.day])).length;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `level-tab-btn ${dayPickerPhase === p.id ? "active" : ""}`;
+      btn.style.setProperty("--level-color", p.color);
+      btn.innerHTML = `
+        <div class="level-tab-top">
+          <span class="level-tab-code">${p.id}</span>
+          <span class="level-tab-range">${escapeHtml(p.days)}</span>
+        </div>
+        <div class="level-tab-sub">${readyCount ? `${readyCount}일 학습 가능${doneCount ? ` · ${doneCount}완료` : ""}` : "준비 예정"}</div>
+      `;
+      btn.addEventListener("click", () => {
+        dayPickerPhase = p.id;
+        renderDayPickerModal();
+      });
+      levelsEl.appendChild(btn);
     });
 
+    const activePhaseObj = ROADMAP.phases.find((p) => p.id === dayPickerPhase) || ROADMAP.phases[0];
+    const daysInPhase = ROADMAP.days.filter((d) => d.phase === dayPickerPhase);
+    const readyInPhase = daysInPhase.filter((d) => Boolean(loadedMap[d.day])).length;
+    if (metaEl && activePhaseObj) {
+      metaEl.innerHTML = `
+        <strong>${escapeHtml(activePhaseObj.name)} (${escapeHtml(activePhaseObj.days)})</strong>
+        <span>누적 목표 ${activePhaseObj.vocabGoal.toLocaleString()}단어 · ${readyInPhase} / ${daysInPhase.length}일 준비됨</span>
+      `;
+    }
+
+    gridEl.innerHTML = "";
+    daysInPhase.forEach((d) => {
+      const pack = loadedMap[d.day];
+      const isReady = Boolean(pack);
+      const isCurrent = d.day === state.currentDay;
+      const isDone = Boolean(state.completedDays[d.day]);
+
+      let footText = d.vocabTarget ? `목표 +${d.vocabTarget}단어 · 준비 예정` : "복습·평가 · 준비 예정";
+      if (isReady) {
+        const list = pack.vocab || [];
+        const masteredCnt = list.filter((v) => isMastered(v.id)).length;
+        footText = `${list.length}단어 · 마스터 ${masteredCnt}/${list.length}`;
+      }
+
+      const pillHtml = isCurrent
+        ? `<span class="day-pick-pill current">학습 중</span>`
+        : isDone
+        ? `<span class="day-pick-pill done">✓ 완료</span>`
+        : isReady
+        ? `<span class="day-pick-pill">학습 가능</span>`
+        : `<span class="day-pick-pill">준비 중</span>`;
+
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `day-pick-card ${isCurrent ? "current" : ""} ${isReady ? "" : "locked"}`;
+      card.innerHTML = `
+        <div class="day-pick-head">
+          <span class="day-pick-num">Day ${d.day}</span>
+          ${pillHtml}
+        </div>
+        <div class="day-pick-title">${escapeHtml(d.title)}</div>
+        <div class="day-pick-foot">${escapeHtml(footText)}</div>
+      `;
+      card.addEventListener("click", () => {
+        if (!isReady) {
+          showToast(`Day ${d.day} (${d.phase}) 콘텐츠는 아직 준비 중입니다.`);
+          return;
+        }
+        closeDayPicker();
+        if (d.day !== state.currentDay) {
+          selectDay(d.day);
+        }
+      });
+      gridEl.appendChild(card);
+    });
+  }
+
+  function openDayPicker() {
+    const meta = ROADMAP.days.find((d) => d.day === state.currentDay);
+    dayPickerPhase = meta?.phase || "A1";
+    renderDayPickerModal();
+    const modal = document.getElementById("dayPickerModal");
+    if (modal) modal.style.display = "flex";
+    const trig = document.getElementById("dayPickerTrigger");
+    if (trig) trig.setAttribute("aria-expanded", "true");
+  }
+
+  function closeDayPicker() {
+    const modal = document.getElementById("dayPickerModal");
+    if (modal) modal.style.display = "none";
+    const trig = document.getElementById("dayPickerTrigger");
+    if (trig) trig.setAttribute("aria-expanded", "false");
+  }
+
+  // ---- Topbar & Custom Level -> Day Switcher ----
+  function initDaySwitcher() {
     const countEl = document.getElementById("dayReadyCount");
     if (countEl) countEl.textContent = `${availableDays.length}일 준비됨`;
 
-    sel.addEventListener("change", () => selectDay(Number(sel.value)));
+    document.getElementById("dayPickerTrigger").addEventListener("click", openDayPicker);
+    document.getElementById("dayPickerClose").addEventListener("click", closeDayPicker);
+    document.getElementById("dayPickerModal").addEventListener("click", (e) => {
+      if (e.target.id === "dayPickerModal") closeDayPicker();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const dp = document.getElementById("dayPickerModal");
+        if (dp && dp.style.display !== "none") closeDayPicker();
+      }
+    });
+
     document.getElementById("prevDayBtn").addEventListener("click", () => {
       const idx = availableDays.indexOf(state.currentDay);
       if (idx > 0) selectDay(availableDays[idx - 1]);
