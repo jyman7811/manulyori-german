@@ -54,26 +54,26 @@ window.DEUTSCH_DAYS[1] = {
     { id: "d1-36", cat: "사람·생활", type: "noun", article: "die", word: "Nachricht", plural: "die Nachrichten", meaning: "메시지, 소식 / (복수) 뉴스", example: "Ich lese jeden Tag deutsche Nachrichten.", exampleKo: "나는 매일 독일 뉴스를 읽는다." },
 
     // 3. 핵심 동사 (20)
-    { id: "d1-37", cat: "핵심 동사", type: "verb", article: "", word: "sein", extra: "ist / war / ist gewesen", meaning: "~이다, 있다", example: "Ich bin sehr motiviert.", exampleKo: "나는 동기부여가 아주 잘 되어 있다." },
-    { id: "d1-38", cat: "핵심 동사", type: "verb", article: "", word: "haben", extra: "hat / hatte / hat gehabt (+4격)", meaning: "가지다", example: "Ich habe einen guten Plan.", exampleKo: "나는 좋은 계획을 가지고 있다." },
-    { id: "d1-39", cat: "핵심 동사", type: "verb", article: "", word: "werden", extra: "wird / wurde / ist geworden", meaning: "~이 되다", example: "Mein Deutsch wird jeden Tag besser.", exampleKo: "내 독일어는 매일 더 좋아지고 있다." },
+    { id: "d1-37", cat: "핵심 동사", type: "verb", article: "", word: "sein", extra: "불규칙 · ich bin, du bist, er ist, wir sind, ihr seid / war / ist gewesen", meaning: "~이다, 있다", example: "Ich bin sehr motiviert.", exampleKo: "나는 동기부여가 아주 잘 되어 있다." },
+    { id: "d1-38", cat: "핵심 동사", type: "verb", article: "", word: "haben", extra: "불규칙 · du hast, er hat / hatte / hat gehabt (+4격)", meaning: "가지다", example: "Ich habe einen guten Plan.", exampleKo: "나는 좋은 계획을 가지고 있다." },
+    { id: "d1-39", cat: "핵심 동사", type: "verb", article: "", word: "werden", extra: "불규칙 · du wirst, er wird / wurde / ist geworden", meaning: "~이 되다", example: "Mein Deutsch wird jeden Tag besser.", exampleKo: "내 독일어는 매일 더 좋아지고 있다." },
     { id: "d1-40", cat: "핵심 동사", type: "verb", article: "", word: "machen", extra: "macht / hat gemacht (+4격)", meaning: "하다, 만들다", example: "Was machst du heute Abend?", exampleKo: "오늘 저녁에 뭐 해?" },
-    { id: "d1-41", cat: "핵심 동사", type: "verb", article: "", word: "gehen", extra: "geht / ist gegangen", meaning: "가다", example: "Ich gehe jetzt ins Café.", exampleKo: "나는 지금 카페에 간다." },
-    { id: "d1-42", cat: "핵심 동사", type: "verb", article: "", word: "kommen", extra: "kommt / ist gekommen", meaning: "오다", example: "Ich komme aus Südkorea.", exampleKo: "나는 한국에서 왔다." },
-    { id: "d1-43", cat: "핵심 동사", type: "verb", article: "", word: "sprechen", extra: "spricht / hat gesprochen (+4격, mit +3격)", meaning: "말하다", example: "Er spricht schon fließend Deutsch.", exampleKo: "그는 벌써 유창하게 독일어를 말한다." },
+    { id: "d1-41", cat: "핵심 동사", type: "verb", article: "", word: "gehen", extra: "불규칙(과거) · geht / ging / ist gegangen", meaning: "가다", example: "Ich gehe jetzt ins Café.", exampleKo: "나는 지금 카페에 간다." },
+    { id: "d1-42", cat: "핵심 동사", type: "verb", article: "", word: "kommen", extra: "불규칙(과거) · kommt / kam / ist gekommen", meaning: "오다", example: "Ich komme aus Südkorea.", exampleKo: "나는 한국에서 왔다." },
+    { id: "d1-43", cat: "핵심 동사", type: "verb", article: "", word: "sprechen", extra: "불규칙(e→i) · du sprichst, er spricht / hat gesprochen (+4격, mit +3격)", meaning: "말하다", example: "Er spricht schon fließend Deutsch.", exampleKo: "그는 벌써 유창하게 독일어를 말한다." },
     { id: "d1-44", cat: "핵심 동사", type: "verb", article: "", word: "lernen", extra: "lernt / hat gelernt (+4격)", meaning: "배우다, 공부하다", example: "Wir lernen intensiv für B2.", exampleKo: "우리는 B2를 위해 집중적으로 공부한다." },
     { id: "d1-45", cat: "핵심 동사", type: "verb", article: "", word: "üben", extra: "übt / hat geübt (+4격)", meaning: "연습하다", example: "Ich übe laut die Aussprache.", exampleKo: "나는 큰 소리로 발음을 연습한다." },
-    { id: "d1-46", cat: "핵심 동사", type: "verb", article: "", word: "lesen", extra: "liest / hat gelesen (+4격)", meaning: "읽다", example: "Sie liest einen Artikel in der Zeitung.", exampleKo: "그녀는 신문 기사를 읽는다." },
-    { id: "d1-47", cat: "핵심 동사", type: "verb", article: "", word: "schreiben", extra: "schreibt / hat geschrieben (+4격)", meaning: "쓰다", example: "Ich schreibe jeden Tag einen kurzen Text.", exampleKo: "나는 매일 짧은 글을 쓴다." },
+    { id: "d1-46", cat: "핵심 동사", type: "verb", article: "", word: "lesen", extra: "불규칙(e→ie) · du/er liest / hat gelesen (+4격)", meaning: "읽다", example: "Sie liest einen Artikel in der Zeitung.", exampleKo: "그녀는 신문 기사를 읽는다." },
+    { id: "d1-47", cat: "핵심 동사", type: "verb", article: "", word: "schreiben", extra: "불규칙(과거) · schreibt / schrieb / hat geschrieben (+4격)", meaning: "쓰다", example: "Ich schreibe jeden Tag einen kurzen Text.", exampleKo: "나는 매일 짧은 글을 쓴다." },
     { id: "d1-48", cat: "핵심 동사", type: "verb", article: "", word: "hören", extra: "hört / hat gehört (+4격)", meaning: "듣다", example: "Ich höre gern deutsche Podcasts.", exampleKo: "나는 독일어 팟캐스트 듣는 것을 좋아한다." },
-    { id: "d1-49", cat: "핵심 동사", type: "verb", article: "", word: "verstehen", extra: "versteht / hat verstanden (비분리, +4격)", meaning: "이해하다", example: "Verstehst du mich gut?", exampleKo: "내 말 잘 이해되니?" },
+    { id: "d1-49", cat: "핵심 동사", type: "verb", article: "", word: "verstehen", extra: "불규칙(과거·비분리) · versteht / hat verstanden (+4격)", meaning: "이해하다", example: "Verstehst du mich gut?", exampleKo: "내 말 잘 이해되니?" },
     { id: "d1-50", cat: "핵심 동사", type: "verb", article: "", word: "fragen", extra: "fragt / hat gefragt (+4격)", meaning: "묻다, 질문하다", example: "Ich frage den Lehrer nach dem Wort.", exampleKo: "나는 선생님께 그 단어에 대해 묻는다." },
-    { id: "d1-51", cat: "핵심 동사", type: "verb", article: "", word: "antworten", extra: "antwortet / hat geantwortet (+3격)", meaning: "대답하다", example: "Bitte antworte mir schnell!", exampleKo: "제발 나에게 빨리 답장해 줘!" },
-    { id: "d1-52", cat: "핵심 동사", type: "verb", article: "", word: "helfen", extra: "hilft / hat geholfen (+3격)", meaning: "돕다", example: "Kannst du mir bitte helfen?", exampleKo: "나 좀 도와줄 수 있니?" },
+    { id: "d1-51", cat: "핵심 동사", type: "verb", article: "", word: "antworten", extra: "du antwortest, er antwortet / hat geantwortet (+3격)", meaning: "대답하다", example: "Bitte antworte mir schnell!", exampleKo: "제발 나에게 빨리 답장해 줘!" },
+    { id: "d1-52", cat: "핵심 동사", type: "verb", article: "", word: "helfen", extra: "불규칙(e→i) · du hilfst, er hilft / hat geholfen (+3격)", meaning: "돕다", example: "Kannst du mir bitte helfen?", exampleKo: "나 좀 도와줄 수 있니?" },
     { id: "d1-53", cat: "핵심 동사", type: "verb", article: "", word: "brauchen", extra: "braucht / hat gebraucht (+4격)", meaning: "필요로 하다", example: "Ich brauche einen Stift und Papier.", exampleKo: "나는 펜과 종이가 필요하다." },
-    { id: "d1-54", cat: "핵심 동사", type: "verb", article: "", word: "geben", extra: "gibt / hat gegeben (+3격 +4격)", meaning: "주다", example: "Ich gebe dir das Buch.", exampleKo: "내가 너에게 그 책을 줄게." },
-    { id: "d1-55", cat: "핵심 동사", type: "verb", article: "", word: "aufstehen", extra: "steht auf / ist aufgestanden (분리동사)", meaning: "일어나다", example: "Morgen stehe ich um sieben Uhr auf.", exampleKo: "내일 나는 7시에 일어난다." },
-    { id: "d1-56", cat: "핵심 동사", type: "verb", article: "", word: "anfangen", extra: "fängt an / hat angefangen (분리동사)", meaning: "시작하다", example: "Um acht Uhr fange ich mit Deutsch an.", exampleKo: "8시에 나는 독일어 공부를 시작한다." },
+    { id: "d1-54", cat: "핵심 동사", type: "verb", article: "", word: "geben", extra: "불규칙(e→i) · du gibst, er gibt / hat gegeben (+3격 +4격)", meaning: "주다", example: "Ich gebe dir das Buch.", exampleKo: "내가 너에게 그 책을 줄게." },
+    { id: "d1-55", cat: "핵심 동사", type: "verb", article: "", word: "aufstehen", extra: "불규칙(과거·분리) · steht auf / ist aufgestanden", meaning: "일어나다", example: "Morgen stehe ich um sieben Uhr auf.", exampleKo: "내일 나는 7시에 일어난다." },
+    { id: "d1-56", cat: "핵심 동사", type: "verb", article: "", word: "anfangen", extra: "불규칙(a→ä, 분리) · du fängst an, er fängt an / hat angefangen", meaning: "시작하다", example: "Um acht Uhr fange ich mit Deutsch an.", exampleKo: "8시에 나는 독일어 공부를 시작한다." },
 
     // 4. 필수 형용사·부사·표현 (14)
     { id: "d1-57", cat: "형용사·부사", type: "adj", article: "", word: "wichtig", extra: "반대: unwichtig", meaning: "중요한", example: "Der Artikel ist im Deutschen sehr wichtig.", exampleKo: "독일어에서 관사는 매우 중요하다." },
@@ -94,6 +94,25 @@ window.DEUTSCH_DAYS[1] = {
 
   grammar: {
     notes: [
+      {
+        title: "0. 동사 현재형 인칭 변화 규칙 (규칙 vs 불규칙)",
+        bullets: [
+          "대부분의 규칙 동사는 원형에서 <code>-en</code>을 뺀 어간에 <b>ich -e / du -st / er·sie·es -t / wir -en / ihr -t / sie·Sie -en</b>을 붙입니다.",
+          "<b>발음 예외</b>: 어간이 <code>-t, -d, -fn</code>으로 끝나면 <code>du/er/ihr</code>에 <code>-e-</code> 추가 (<code>arbeitest, arbeitet</code>). 어간이 <code>-s, -ß, -z</code>로 끝나면 <code>du</code>는 <code>-t</code>만 붙임 (<code>du heißt, du liest</code>).",
+          "<b>불규칙 모음변화 (e→i, e→ie, a→ä, au→äu)</b>는 오직 <b>du / er·sie·es</b>에서만 일어납니다! 단어장에는 불규칙 활용이 있는 동사만 따로 명시합니다."
+        ],
+        table: {
+          headers: ["인칭", "어미", "규칙 (lernen)", "-t/-d 끝 (arbeiten)", "불규칙 (sprechen · fahren)"],
+          rows: [
+            ["ich", "<b>-e</b>", "lerne", "arbeite", "spreche / fahre"],
+            ["du", "<b>-st</b>", "lernst", "arbeit<b>est</b>", "<b>sprichst</b> / <b>fährst</b>"],
+            ["er / sie / es", "<b>-t</b>", "lernt", "arbeit<b>et</b>", "<b>spricht</b> / <b>fährt</b>"],
+            ["wir / sie / Sie", "<b>-en</b>", "lernen", "arbeiten", "sprechen / fahren"],
+            ["ihr", "<b>-t</b>", "lernt", "arbeit<b>et</b>", "sprecht / fahrt"]
+          ]
+        },
+        tip: "핵심 암기: 규칙 동사는 어미 6개만 알면 끝! 단어장에 '불규칙' 표시가 있는 동사만 du/er 형태와 과거분사를 눈여겨보세요."
+      },
       {
         title: "1. 독일어 어순의 절대 규칙: V2 & 문장 괄호(Satzklammer)",
         bullets: [

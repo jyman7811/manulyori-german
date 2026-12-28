@@ -165,6 +165,7 @@ code {
   background: var(--accent-soft);
   padding: 1px 6px;
   border-radius: 4px;
+  overflow-wrap: anywhere;
 }
 
 b,
@@ -194,7 +195,7 @@ strong {
 /* ---------- Layout ---------- */
 .app-shell {
   display: grid;
-  grid-template-columns: 252px 1fr;
+  grid-template-columns: 252px minmax(0, 1fr);
   height: 100vh;
   overflow: hidden;
 }
@@ -557,6 +558,8 @@ strong {
 /* ---------- Main page ---------- */
 .main-content {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -919,6 +922,8 @@ strong {
 /* ---------- Sheets ---------- */
 .card {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   background: var(--sheet);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1636,7 +1641,12 @@ textarea::placeholder {
   width: 100%;
   max-width: 400px;
 }
-.table-wrap { overflow-x: auto; }
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 #vocabListPane .table-wrap {
   max-height: calc(100vh - 245px);
   overflow-y: auto;
@@ -1707,6 +1717,8 @@ textarea::placeholder {
   flex-direction: column;
   gap: 0;
   line-height: 32px;
+  overflow-wrap: break-word;
+  word-break: keep-all;
 }
 .grammar-bullets li::marker {
   color: var(--red-pen);
@@ -2493,7 +2505,9 @@ textarea::placeholder {
 /* Tablet (iPad / Galaxy Tab) */
 @media (max-width: 1024px) {
   .app-shell {
-    grid-template-columns: 1fr;
+    display: block;
+    width: 100%;
+    max-width: 100%;
     height: auto;
     min-height: 100vh;
     overflow: visible;
@@ -2562,7 +2576,7 @@ textarea::placeholder {
   .nav-btn:hover { padding-left: 12px; }
   .nav-btn.active::before { display: none; }
   .grid-2,
-  .reading-layout { grid-template-columns: 1fr; }
+  .reading-layout { grid-template-columns: minmax(0, 1fr); }
   .glossary-card { position: static; }
   .main-content { padding: 22px 20px 48px; }
 }
@@ -2700,14 +2714,28 @@ textarea::placeholder {
   /* Ruled sheets & drills fit cleanly on narrow phones */
   .grammar-note-card,
   .reading-text-card {
-    padding: 20px 15px 20px 26px;
+    padding: 20px 14px 20px 24px;
     background-image:
-      linear-gradient(90deg, transparent 16px, var(--margin-red) 16px, var(--margin-red) 17.5px, transparent 17.5px),
+      linear-gradient(90deg, transparent 14px, var(--margin-red) 14px, var(--margin-red) 15.5px, transparent 15.5px),
       repeating-linear-gradient(180deg, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px);
   }
   .grammar-note-card::after,
   .reading-text-card::after {
     display: none;
+  }
+  .grammar-note-card .grammar-bullets {
+    padding-left: 16px;
+    line-height: 1.75;
+    gap: 6px;
+  }
+  .grammar-note-card .data-table th,
+  .grammar-note-card .data-table td {
+    padding: 7px 8px;
+    font-size: 0.82rem;
+  }
+  .tip-box {
+    transform: none;
+    padding: 14px 14px 12px;
   }
   .drill-card {
     padding: 15px 44px 15px 15px;
@@ -2742,5 +2770,5 @@ textarea::placeholder {
 
 @media (max-width: 520px) {
   .grid-4,
-  .quick-launch { grid-template-columns: 1fr; }
+  .quick-launch { grid-template-columns: minmax(0, 1fr); }
 }
