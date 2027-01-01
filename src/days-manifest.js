@@ -56,6 +56,62 @@ export default {
     {
       "day": 14,
       "file": "data/day14.js"
+    },
+    {
+      "day": 15,
+      "file": "data/day15.js"
+    },
+    {
+      "day": 16,
+      "file": "data/day16.js"
+    },
+    {
+      "day": 17,
+      "file": "data/day17.js"
+    },
+    {
+      "day": 18,
+      "file": "data/day18.js"
+    },
+    {
+      "day": 19,
+      "file": "data/day19.js"
+    },
+    {
+      "day": 20,
+      "file": "data/day20.js"
+    },
+    {
+      "day": 21,
+      "file": "data/day21.js"
+    },
+    {
+      "day": 22,
+      "file": "data/day22.js"
+    },
+    {
+      "day": 23,
+      "file": "data/day23.js"
+    },
+    {
+      "day": 24,
+      "file": "data/day24.js"
+    },
+    {
+      "day": 25,
+      "file": "data/day25.js"
+    },
+    {
+      "day": 26,
+      "file": "data/day26.js"
+    },
+    {
+      "day": 27,
+      "file": "data/day27.js"
+    },
+    {
+      "day": 28,
+      "file": "data/day28.js"
     }
   ]
 };

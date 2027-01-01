@@ -31,7 +31,7 @@
       <div class="day-switcher">
         <div class="day-switcher-head">
           <label for="dayPickerTrigger">학습 일차</label>
-          <span class="day-ready-count" id="dayReadyCount">14일 준비됨</span>
+          <span class="day-ready-count" id="dayReadyCount">28일 준비됨</span>
         </div>
         <div class="day-stepper">
           <button class="day-step-btn" id="prevDayBtn" title="이전 일차">◀</button>
@@ -223,7 +223,7 @@
             <span class="g-pill g-das">das 중성</span>
             <span class="g-pill g-verb">동사</span>
             <span class="g-pill g-adj">형용사·부사</span>
-            <span class="shortcut-hint">단축키: Space 뒤집기 · A 발음 · S 느리게 · 1~4 선택</span>
+            <span class="shortcut-hint">단축키: Space 뜻 보기 · → 알겠음 · X 복습 제외 · 1 다시 · Z 되돌리기 · A 발음</span>
           </div>
 
           <div class="flashcard-stage">
@@ -231,8 +231,9 @@
               <div class="flashcard-top">
                 <span class="card-cat" id="fcCat">일상·시간</span>
                 <div class="fc-top-right">
+                  <button class="fc-undo-btn" id="fcUndoBtn" type="button" style="display:none;" title="방금 넘긴 카드 되돌리기 (Z)">↩ 되돌리기</button>
                   <span class="rev-srs-pill" id="fcSrsPill" style="display:none;"></span>
-                  <span class="card-counter" id="fcCounter">1 / 70</span>
+                  <span class="card-counter" id="fcCounter">1 / 55</span>
                 </div>
               </div>
               <div class="flashcard-body" id="fcBody">
@@ -244,7 +245,11 @@
                     <button class="btn btn-secondary btn-sm" id="fcSpeakNormal">🔊 발음 듣기 (A)</button>
                     <button class="btn btn-ghost btn-sm" id="fcSpeakSlow">🐢 천천히 (S)</button>
                   </div>
-                  <button class="btn btn-primary fc-flip-btn" id="fcFlipBtn">뜻 &amp; 예문 보기 (Space)</button>
+                  <div class="fc-front-actions" id="fcFrontActions">
+                    <button class="btn btn-primary fc-flip-btn" id="fcFlipBtn" type="button">뜻 &amp; 예문 보기 (Space)</button>
+                    <button class="btn fc-pass-btn" id="fcQuickKnowBtn" type="button" title="뜻을 보지 않고 바로 다음으로 넘기기 (→)">알고 있어요 →</button>
+                    <button class="btn btn-ghost fc-skip-btn" id="fcQuickSkipBtn" type="button" title="이미 완전히 아는 단어는 복습에서 제외 (X)">⏭ 복습 제외</button>
+                  </div>
                 </div>
 
                 <div class="fc-back" id="fcBack" style="display:none;">
@@ -254,11 +259,12 @@
                     <div class="fc-example-ko" id="fcExampleKo">내 일상은 매우 빡빡하다.</div>
                     <button class="btn btn-ghost btn-sm" id="fcSpeakExample" style="margin-top:8px;">🔊 예문 듣기</button>
                   </div>
-                  <div class="srs-buttons">
-                    <button class="srs-btn srs-again" data-rate="1"><strong>1 · 다시</strong><span>1분 뒤</span></button>
-                    <button class="srs-btn srs-hard" data-rate="2"><strong>2 · 어려움</strong><span>10분 뒤</span></button>
-                    <button class="srs-btn srs-good" data-rate="3"><strong>3 · 알겠음</strong><span>1일 뒤</span></button>
-                    <button class="srs-btn srs-easy" data-rate="4"><strong>4 · 쉬움</strong><span>4일 뒤</span></button>
+                  <div class="srs-buttons srs-two">
+                    <button class="srs-btn srs-again" data-rate="again" type="button"><strong>1 · 다시</strong><span>오늘 다시 보기</span></button>
+                    <button class="srs-btn srs-good" data-rate="good" type="button"><strong>2 · 알겠음</strong><span>내일 복습</span></button>
+                  </div>
+                  <div class="fc-back-footer">
+                    <button class="fc-text-action" id="fcBackSkipBtn" type="button">⏭ 이미 아는 단어 · 복습에서 제외 (X)</button>
                   </div>
                 </div>
               </div>
@@ -269,6 +275,7 @@
               <div class="rev-empty-actions">
                 <button class="btn btn-primary" id="fcGoReviewBtn">🔁 누적 복습 하러 가기</button>
                 <button class="btn btn-secondary" id="fcShowAllBtn">오늘 단어 다시 보기</button>
+                <button class="btn btn-ghost" id="fcEmptyUndoBtn" type="button" style="display:none;">↩ 방금 카드 되돌리기</button>
               </div>
             </div>
           </div>
@@ -297,6 +304,7 @@
                   <span class="card-cat" id="revCat">일상·시간</span>
                 </div>
                 <div class="fc-top-right">
+                  <button class="fc-undo-btn" id="revUndoBtn" type="button" style="display:none;" title="방금 넘긴 카드 되돌리기 (Z)">↩ 되돌리기</button>
                   <span class="rev-srs-pill" id="revSrsPill">복습 1회</span>
                   <span class="card-counter" id="revCounter">1 / 10</span>
                 </div>
@@ -318,7 +326,11 @@
                   <div class="muted small" id="revReversePos">명사</div>
                 </div>
 
-                <button class="btn btn-primary fc-flip-btn" id="revFlipBtn">뜻 &amp; 예문 보기 (Space)</button>
+                <div class="fc-front-actions" id="revFrontActions">
+                  <button class="btn btn-primary fc-flip-btn" id="revFlipBtn" type="button">뜻 &amp; 예문 보기 (Space)</button>
+                  <button class="btn fc-pass-btn" id="revQuickKnowBtn" type="button" title="뜻을 보지 않고 바로 다음으로 넘기기 (→)">알고 있어요 →</button>
+                  <button class="btn btn-ghost fc-skip-btn" id="revQuickSkipBtn" type="button" title="이미 완전히 아는 단어는 복습에서 제외 (X)">⏭ 복습 제외</button>
+                </div>
 
                 <div class="fc-back" id="revBack" style="display:none;">
                   <div id="revBackNormalInfo">
@@ -341,11 +353,12 @@
                     <div class="fc-example-ko" id="revExampleKo">내 일상은 매우 빡빡하다.</div>
                     <button class="btn btn-ghost btn-sm" id="revSpeakExample" style="margin-top:8px;">🔊 예문 듣기</button>
                   </div>
-                  <div class="srs-buttons" id="revSrsButtons">
-                    <button class="srs-btn srs-again" data-rate="1"><strong>1 · 다시</strong><span>1분 뒤</span></button>
-                    <button class="srs-btn srs-hard" data-rate="2"><strong>2 · 어려움</strong><span>10분 뒤</span></button>
-                    <button class="srs-btn srs-good" data-rate="3"><strong>3 · 알겠음</strong><span>1일 뒤</span></button>
-                    <button class="srs-btn srs-easy" data-rate="4"><strong>4 · 쉬움</strong><span>4일 뒤</span></button>
+                  <div class="srs-buttons srs-two" id="revSrsButtons">
+                    <button class="srs-btn srs-again" data-rate="again" type="button"><strong>1 · 다시</strong><span>오늘 다시 보기</span></button>
+                    <button class="srs-btn srs-good" data-rate="good" type="button"><strong>2 · 알겠음</strong><span>내일 복습</span></button>
+                  </div>
+                  <div class="fc-back-footer">
+                    <button class="fc-text-action" id="revBackSkipBtn" type="button">⏭ 이미 아는 단어 · 복습에서 제외 (X)</button>
                   </div>
                 </div>
               </div>
@@ -357,6 +370,7 @@
               <div class="rev-empty-actions">
                 <button class="btn btn-primary" id="revGoDaysAllBtn">📚 선택한 Day 전체 복습</button>
                 <button class="btn btn-secondary" id="revGoVocabBtn">🃏 오늘의 단어로 가기</button>
+                <button class="btn btn-ghost" id="revEmptyUndoBtn" type="button" style="display:none;">↩ 방금 카드 되돌리기</button>
               </div>
             </div>
           </div>
