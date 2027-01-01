@@ -1,295 +1,1003 @@
 window.DEUTSCH_DAYS = window.DEUTSCH_DAYS || {};
 
 window.DEUTSCH_DAYS[2] = {
-  day: 2,
-  phase: "A1",
-  title: "Day 2 · 화법조동사 6개, 소유관사, 명령형(Imperativ)",
-  summary: "독일어 회화의 50%를 차지하는 화법조동사 6개와 문장 괄호(Satzklammer), 1/4/3격 소유관사 변화, 그리고 실전 명령형을 정복하고 신규 70단어를 암기합니다.",
-  checklist: [
-    "Block 1: Day 1 어휘 SRS 복습(40분) + Day 2 신규 70단어 암기(80분)",
-    "Block 2: 화법조동사 · 소유관사 · 명령형 정리 + 실전 드릴 20문제 풀기",
-    "Block 3: 독해 2편 정독 + ElevenLabs V4 감정 음성 쉐도잉 + DW Nicos Weg A1 6~10화",
-    "Block 4: Day 2 작문 제출(채팅 첨삭) + 식당·기차역 롤플레이 + 2분 독백"
+  "day": 2,
+  "phase": "A1",
+  "title": "Day 2 · 1·4·3격 관사 변화표 & 인칭대명사 완전 정복",
+  "summary": "독일어 문법의 첫 관문인 1격(주어)·4격(을/를)·3격(에게) 관사 변화와 인칭대명사(ich/mich/mir)를 집중 훈련하고, 사람·생활·인사 55단어를 암기합니다.",
+  "checklist": [
+    "Block 1: Day 1 어휘 복습 + Day 2 신규 55단어 암기 (인사 관용구 포함)",
+    "Block 2: 1·4·3격 관사 변화표 & 인칭대명사 정리 + 16문제 집중 드릴",
+    "Block 3: 베를린 카페 대화 지문 정독 & 쉐도잉 + DW Nicos Weg A1 4~6화",
+    "Block 4: 1·4·3격 활용 6문장 작문 + 베를린 카페 스몰톡 롤플레이"
   ],
-
-  vocab: [
-    // 1. 화법조동사 & 핵심 행동 동사 (20)
-    { id: "d2-01", cat: "화법조동사·동사", type: "verb", article: "", word: "können", extra: "불규칙(ich/er 같음) · ich/er kann, du kannst / konnte / hat gekonnt", meaning: "~할 수 있다", example: "Ich kann schon einfache Sätze sprechen.", exampleKo: "나는 벌써 간단한 문장들을 말할 수 있다." },
-    { id: "d2-02", cat: "화법조동사·동사", type: "verb", article: "", word: "müssen", extra: "불규칙(ich/er 같음) · ich/er muss, du musst / musste / hat gemusst", meaning: "~해야 한다 (필수·의무)", example: "Heute muss ich siebzig Wörter lernen.", exampleKo: "오늘 나는 단어 70개를 외워야 한다." },
-    { id: "d2-03", cat: "화법조동사·동사", type: "verb", article: "", word: "dürfen", extra: "불규칙(ich/er 같음) · ich/er darf, du darfst / durfte / hat gedurft", meaning: "~해도 된다 (허가) / nicht ~하면 안 된다", example: "Darf ich hier kurz sitzen?", exampleKo: "여기 잠깐 앉아도 될까요?" },
-    { id: "d2-04", cat: "화법조동사·동사", type: "verb", article: "", word: "wollen", extra: "불규칙(ich/er 같음) · ich/er will, du willst / wollte / hat gewollt", meaning: "~하려고 하다, 원하다 (강한 의지)", example: "Ich will in zwei Monaten B2 erreichen!", exampleKo: "나는 두 달 안에 B2에 도달할 거야!" },
-    { id: "d2-05", cat: "화법조동사·동사", type: "verb", article: "", word: "sollen", extra: "불규칙(ich/er 같음) · ich/er soll, du sollst / sollte / hat gesollt", meaning: "~해야 한다 (타인의 권고·지시)", example: "Du sollst jeden Tag laut lesen.", exampleKo: "너는 매일 소리 내어 읽어야 해." },
-    { id: "d2-06", cat: "화법조동사·동사", type: "verb", article: "", word: "mögen", extra: "불규칙(ich/er 같음) · ich/er mag, du magst / mochte / hat gemocht (+4격) · möchte(~하고 싶다)", meaning: "좋아하다 / (möchte) ~하고 싶다", example: "Ich mag deutschen Kaffee, aber ich möchte jetzt einen Tee.", exampleKo: "나는 독일 커피를 좋아하지만, 지금은 차를 한 잔 마시고 싶다." },
-    { id: "d2-07", cat: "화법조동사·동사", type: "verb", article: "", word: "essen", extra: "불규칙(e→i) · du/er isst / hat gegessen (+4격)", meaning: "먹다", example: "Was möchtest du zu Mittag essen?", exampleKo: "점심으로 무엇을 먹고 싶니?" },
-    { id: "d2-08", cat: "화법조동사·동사", type: "verb", article: "", word: "trinken", extra: "불규칙(과거) · trinkt / trank / hat getrunken (+4격)", meaning: "마시다", example: "Trink bitte genug Wasser!", exampleKo: "물을 충분히 마셔!" },
-    { id: "d2-09", cat: "화법조동사·동사", type: "verb", article: "", word: "kaufen", extra: "kauft / hat gekauft (+4격)", meaning: "사다", example: "Ich muss noch Brot und Milch kaufen.", exampleKo: "나는 빵이랑 우유를 아직 사야 해." },
-    { id: "d2-10", cat: "화법조동사·동사", type: "verb", article: "", word: "bezahlen", extra: "bezahlt / hat bezahlt (비분리, +4격)", meaning: "결제하다, 지불하다", example: "Kann ich bitte mit Karte bezahlen?", exampleKo: "카드로 결제할 수 있을까요?" },
-    { id: "d2-11", cat: "화법조동사·동사", type: "verb", article: "", word: "fahren", extra: "불규칙(a→ä) · du fährst, er fährt / ist gefahren", meaning: "(탈것으로) 가다, 운전하다", example: "Wir fahren morgen mit dem Zug nach München.", exampleKo: "우리는 내일 기차를 타고 뮌헨에 간다." },
-    { id: "d2-12", cat: "화법조동사·동사", type: "verb", article: "", word: "arbeiten", extra: "du arbeitest, er arbeitet / hat gearbeitet", meaning: "일하다", example: "Mein Bruder arbeitet in einem großen Büro.", exampleKo: "내 남동생(형)은 큰 사무실에서 일한다." },
-    { id: "d2-13", cat: "화법조동사·동사", type: "verb", article: "", word: "wohnen", extra: "wohnt / hat gewohnt", meaning: "살다, 거주하다", example: "Wo wohnen deine Eltern?", exampleKo: "너희 부모님은 어디에 사시니?" },
-    { id: "d2-14", cat: "화법조동사·동사", type: "verb", article: "", word: "schlafen", extra: "불규칙(a→ä) · du schläfst, er schläft / hat geschlafen", meaning: "자다", example: "Du bist müde — schlaf heute früh!", exampleKo: "너 피곤하잖아 — 오늘은 일찍 자!" },
-    { id: "d2-15", cat: "화법조동사·동사", type: "verb", article: "", word: "nehmen", extra: "불규칙(e→imm) · du nimmst, er nimmt / hat genommen (+4격)", meaning: "고르다, 취하다, (교통수단을) 타다", example: "Nimm lieber die U-Bahn, das geht schneller!", exampleKo: "차라리 지하철을 타, 그게 더 빨라!" },
-    { id: "d2-16", cat: "화법조동사·동사", type: "verb", article: "", word: "sehen", extra: "불규칙(e→ie) · du siehst, er sieht / hat gesehen (+4격)", meaning: "보다", example: "Siehst du dort meinen Schlüssel?", exampleKo: "저기에 내 열쇠 보이니?" },
-    { id: "d2-17", cat: "화법조동사·동사", type: "verb", article: "", word: "finden", extra: "불규칙(과거) · findet / fand / hat gefunden (+4격)", meaning: "찾다, (~라고) 생각하다", example: "Ich finde diese Stadt wunderschön!", exampleKo: "나는 이 도시가 정말 아름답다고 생각해!" },
-    { id: "d2-18", cat: "화법조동사·동사", type: "verb", article: "", word: "suchen", extra: "sucht / hat gesucht (+4격)", meaning: "찾다(탐색하다)", example: "Entschuldigung, ich suche den Bahnhof.", exampleKo: "실례지만, 기차역을 찾고 있어요." },
-    { id: "d2-19", cat: "화법조동사·동사", type: "verb", article: "", word: "warten", extra: "wartet / hat gewartet (auf +4격)", meaning: "기다리다", example: "Warte bitte kurz auf mich!", exampleKo: "나 좀 잠깐만 기다려 줘!" },
-    { id: "d2-20", cat: "화법조동사·동사", type: "verb", article: "", word: "öffnen", extra: "öffnet / hat geöffnet (+4격)", meaning: "열다", example: "Öffnen Sie bitte das Fenster!", exampleKo: "창문을 좀 열어 주세요!" },
-
-    // 2. 음식 · 쇼핑 · 돈 (18)
-    { id: "d2-21", cat: "음식·쇼핑", type: "noun", article: "das", word: "Essen", plural: "die Essen", meaning: "음식, 식사", example: "Das Essen hier schmeckt wirklich fantastisch!", exampleKo: "여기 음식 정말 환상적으로 맛있어요!" },
-    { id: "d2-22", cat: "음식·쇼핑", type: "noun", article: "das", word: "Brot", plural: "die Brote", meaning: "빵", example: "In Deutschland gibt es sehr gutes Brot.", exampleKo: "독일에는 아주 맛있는 빵이 있다." },
-    { id: "d2-23", cat: "음식·쇼핑", type: "noun", article: "das", word: "Brötchen", plural: "die Brötchen", meaning: "작은 빵(롤빵)", example: "Ich möchte zwei Brötchen mit Käse.", exampleKo: "치즈 넣은 작은 빵 두 개 주세요." },
-    { id: "d2-24", cat: "음식·쇼핑", type: "noun", article: "der", word: "Käse", plural: "die Käse", meaning: "치즈", example: "Magst du lieber Käse oder Obst?", exampleKo: "치즈가 더 좋아, 아니면 과일이 더 좋아?" },
-    { id: "d2-25", cat: "음식·쇼핑", type: "noun", article: "der", word: "Apfel", plural: "die Äpfel", meaning: "사과", example: "Ich kaufe drei rote Äpfel.", exampleKo: "나는 빨간 사과 세 개를 산다." },
-    { id: "d2-26", cat: "음식·쇼핑", type: "noun", article: "das", word: "Obst", plural: "-", meaning: "과일 (집합명사)", example: "Wir sollen jeden Tag frisches Obst essen.", exampleKo: "우리는 매일 신선한 과일을 먹어야 한다." },
-    { id: "d2-27", cat: "음식·쇼핑", type: "noun", article: "das", word: "Gemüse", plural: "-", meaning: "채소 (집합명사)", example: "Auf dem Markt ist das Gemüse sehr günstig.", exampleKo: "시장에서는 채소가 매우 저렴하다." },
-    { id: "d2-28", cat: "음식·쇼핑", type: "noun", article: "der", word: "Tee", plural: "die Tees", meaning: "차(tea)", example: "Möchten Sie einen heißen Tee trinken?", exampleKo: "따뜻한 차 한 잔 드시겠어요?" },
-    { id: "d2-29", cat: "음식·쇼핑", type: "noun", article: "die", word: "Milch", plural: "-", meaning: "우유", example: "Ich trinke meinen Kaffee ohne Milch.", exampleKo: "나는 커피를 우유 없이 마신다." },
-    { id: "d2-30", cat: "음식·쇼핑", type: "noun", article: "das", word: "Restaurant", plural: "die Restaurants", meaning: "레스토랑, 식당", example: "Heute Abend wollen wir in ein Restaurant gehen.", exampleKo: "오늘 저녁에 우리는 식당에 가려고 한다." },
-    { id: "d2-31", cat: "음식·쇼핑", type: "noun", article: "die", word: "Speisekarte", plural: "die Speisekarten", meaning: "메뉴판", example: "Können Sie mir bitte die Speisekarte bringen?", exampleKo: "메뉴판 좀 가져다주시겠어요?" },
-    { id: "d2-32", cat: "음식·쇼핑", type: "noun", article: "die", word: "Rechnung", plural: "die Rechnungen", meaning: "계산서, 영수증", example: "Entschuldigung, die Rechnung bitte!", exampleKo: "실례합니다, 계산서 주세요!" },
-    { id: "d2-33", cat: "음식·쇼핑", type: "noun", article: "das", word: "Geld", plural: "-", meaning: "돈", example: "Ich habe leider kein Geld dabei.", exampleKo: "유감스럽게도 지금 가진 돈이 없어요." },
-    { id: "d2-34", cat: "음식·쇼핑", type: "noun", article: "der", word: "Preis", plural: "die Preise", meaning: "가격", example: "Der Preis ist wirklich fair.", exampleKo: "가격이 정말 합리적이네요." },
-    { id: "d2-35", cat: "음식·쇼핑", type: "noun", article: "die", word: "Karte", plural: "die Karten", meaning: "카드, 티켓, 지도", example: "Darf ich hier mit meiner Karte bezahlen?", exampleKo: "여기서 제 카드로 결제해도 되나요?" },
-    { id: "d2-36", cat: "음식·쇼핑", type: "noun", article: "der", word: "Supermarkt", plural: "die Supermärkte", meaning: "슈퍼마켓", example: "Der Supermarkt öffnet schon um sieben Uhr.", exampleKo: "그 슈퍼마켓은 벌써 7시에 문을 연다." },
-    { id: "d2-37", cat: "음식·쇼핑", type: "noun", article: "das", word: "Geschäft", plural: "die Geschäfte", meaning: "가게, 상점", example: "Am Sonntag sind fast alle Geschäfte geschlossen.", exampleKo: "일요일에는 거의 모든 가게가 닫혀 있다." },
-    { id: "d2-38", cat: "음식·쇼핑", type: "noun", article: "die", word: "Tasche", plural: "die Taschen", meaning: "가방, 주머니", example: "Wo ist meine Tasche? Ich kann sie nicht finden!", exampleKo: "내 가방 어디 있지? 못 찾겠어!" },
-
-    // 3. 가족 · 이동 · 도시 (18)
-    { id: "d2-39", cat: "가족·도시·교통", type: "noun", article: "die", word: "Mutter", plural: "die Mütter", meaning: "어머니", example: "Ich rufe am Abend meine Mutter an.", exampleKo: "저녁에 나는 어머니께 전화를 건다." },
-    { id: "d2-40", cat: "가족·도시·교통", type: "noun", article: "der", word: "Vater", plural: "die Väter", meaning: "아버지", example: "Mein Vater kocht sehr gern.", exampleKo: "우리 아버지는 요리하는 것을 아주 좋아하신다." },
-    { id: "d2-41", cat: "가족·도시·교통", type: "noun", article: "die", word: "Eltern", plural: "Pl. (복수만 사용)", meaning: "부모님", example: "Ich besuche am Wochenende meine Eltern.", exampleKo: "주말에 나는 부모님을 찾아뵌다." },
-    { id: "d2-42", cat: "가족·도시·교통", type: "noun", article: "der", word: "Bruder", plural: "die Brüder", meaning: "형, 오빠, 남동생", example: "Mein Bruder wohnt jetzt in Hamburg.", exampleKo: "내 형(남동생)은 지금 함부르크에 산다." },
-    { id: "d2-43", cat: "가족·도시·교통", type: "noun", article: "die", word: "Schwester", plural: "die Schwestern", meaning: "누나, 언니, 여동생", example: "Ich gebe meiner Schwester ein Buch.", exampleKo: "나는 내 여동생(누나)에게 책을 한 권 준다." },
-    { id: "d2-44", cat: "가족·도시·교통", type: "noun", article: "das", word: "Kind", plural: "die Kinder", meaning: "아이", example: "Die Kinder dürfen im Park spielen.", exampleKo: "아이들은 공원에서 놀아도 된다." },
-    { id: "d2-45", cat: "가족·도시·교통", type: "noun", article: "die", word: "Stadt", plural: "die Städte", meaning: "도시", example: "München ist eine sehr lebendige Stadt.", exampleKo: "뮌헨은 매우 활기찬 도시다." },
-    { id: "d2-46", cat: "가족·도시·교통", type: "noun", article: "die", word: "Straße", plural: "die Straßen", meaning: "거리, 도로", example: "Gehen Sie diese Straße immer geradeaus!", exampleKo: "이 길을 따라 계속 직진하세요!" },
-    { id: "d2-47", cat: "가족·도시·교통", type: "noun", article: "der", word: "Platz", plural: "die Plätze", meaning: "광장, 자리", example: "Ist der Platz neben Ihnen noch frei?", exampleKo: "당신 옆자리 아직 비어 있나요?" },
-    { id: "d2-48", cat: "가족·도시·교통", type: "noun", article: "der", word: "Bahnhof", plural: "die Bahnhöfe", meaning: "기차역", example: "Wie komme ich am schnellsten zum Bahnhof?", exampleKo: "기차역에 가장 빨리 어떻게 가나요?" },
-    { id: "d2-49", cat: "가족·도시·교통", type: "noun", article: "der", word: "Zug", plural: "die Züge", meaning: "기차", example: "Unser Zug fährt um zehn Uhr ab!", exampleKo: "우리 기차는 10시에 출발해!" },
-    { id: "d2-50", cat: "가족·도시·교통", type: "noun", article: "der", word: "Bus", plural: "die Busse", meaning: "버스", example: "Ich warte schon zehn Minuten auf den Bus.", exampleKo: "나는 벌써 10분째 버스를 기다리고 있다." },
-    { id: "d2-51", cat: "가족·도시·교통", type: "noun", article: "die", word: "U-Bahn", plural: "die U-Bahnen", meaning: "지하철", example: "Mit der U-Bahn bin ich in fünf Minuten dort.", exampleKo: "지하철을 타면 5분 만에 거기 도착해." },
-    { id: "d2-52", cat: "가족·도시·교통", type: "noun", article: "das", word: "Auto", plural: "die Autos", meaning: "자동차", example: "In der Innenstadt braucht man kein Auto.", exampleKo: "도심에서는 자동차가 필요 없다." },
-    { id: "d2-53", cat: "가족·도시·교통", type: "noun", article: "das", word: "Fahrrad", plural: "die Fahrräder", meaning: "자전거", example: "Viele Deutsche fahren mit dem Fahrrad zur Arbeit.", exampleKo: "많은 독일인들이 자전거를 타고 출근한다." },
-    { id: "d2-54", cat: "가족·도시·교통", type: "noun", article: "der", word: "Weg", plural: "die Wege", meaning: "길, 경로", example: "Können Sie mir bitte den Weg zeigen?", exampleKo: "저에게 길을 좀 알려주시겠어요?" },
-    { id: "d2-55", cat: "가족·도시·교통", type: "noun", article: "der", word: "Schlüssel", plural: "die Schlüssel", meaning: "열쇠", example: "Vergiss deinen Schlüssel nicht!", exampleKo: "네 열쇠 잊어버리지 마!" },
-    { id: "d2-56", cat: "가족·도시·교통", type: "noun", article: "das", word: "Handy", plural: "die Handys", meaning: "휴대폰", example: "Hier darf man sein Handy nicht benutzen.", exampleKo: "여기서는 휴대폰을 사용하면 안 된다." },
-
-    // 4. 필수 형용사 · 부사 · 회화 표현 (14)
-    { id: "d2-57", cat: "형용사·부사", type: "adv", article: "", word: "gern", extra: "비교: lieber / am liebsten", meaning: "기꺼이, 즐겨 (~하길 좋아하다)", example: "Ich lese sehr gern deutsche Romane.", exampleKo: "나는 독일 소설 읽는 것을 아주 좋아한다." },
-    { id: "d2-58", cat: "형용사·부사", type: "adj", article: "", word: "teuer", extra: "반대: billig / günstig", meaning: "비싼", example: "Das Restaurant ist gut, aber ziemlich teuer.", exampleKo: "그 식당은 좋지만 꽤 비싸다." },
-    { id: "d2-59", cat: "형용사·부사", type: "adj", article: "", word: "billig", extra: "비슷: günstig (저렴한)", meaning: "싼", example: "Die Tickets sind heute überraschend billig!", exampleKo: "티켓이 오늘 놀라울 정도로 싸네!" },
-    { id: "d2-60", cat: "형용사·부사", type: "adj", article: "", word: "groß", extra: "반대: klein", meaning: "큰, 키가 큰", example: "Unsere neue Wohnung ist sehr groß.", exampleKo: "우리 새 아파트는 아주 크다." },
-    { id: "d2-61", cat: "형용사·부사", type: "adj", article: "", word: "klein", extra: "반대: groß", meaning: "작은", example: "Ich habe nur eine kleine Frage.", exampleKo: "아주 작은 질문 하나만 있어요." },
-    { id: "d2-62", cat: "형용사·부사", type: "adj", article: "", word: "gut", extra: "비교: besser / am besten", meaning: "좋은, 잘", example: "Das ist eine wirklich gute Idee!", exampleKo: "그거 정말 좋은 아이디어다!" },
-    { id: "d2-63", cat: "형용사·부사", type: "adj", article: "", word: "schlecht", extra: "반대: gut", meaning: "나쁜, 형편없는", example: "Heute ist das Wetter leider schlecht.", exampleKo: "오늘은 날씨가 유감스럽게도 안 좋다." },
-    { id: "d2-64", cat: "형용사·부사", type: "adj", article: "", word: "müde", extra: "형용사", meaning: "피곤한", example: "Nach acht Stunden bin ich ein bisschen müde.", exampleKo: "8시간 공부하고 나니 조금 피곤하다." },
-    { id: "d2-65", cat: "형용사·부사", type: "adj", article: "", word: "hungrig", extra: "회화: Ich habe Hunger.", meaning: "배고픈", example: "Bist du schon hungrig? Wollen wir essen?", exampleKo: "벌써 배고파? 밥 먹을까?" },
-    { id: "d2-66", cat: "형용사·부사", type: "adj", article: "", word: "frei", extra: "반대: besetzt (사용 중)", meaning: "비어 있는, 자유로운", example: "Entschuldigung, ist hier noch frei?", exampleKo: "실례합니다, 여기 아직 비어 있나요?" },
-    { id: "d2-67", cat: "형용사·부사", type: "adv", article: "", word: "hier", extra: "장소 부사", meaning: "여기", example: "Bleib bitte kurz hier!", exampleKo: "잠깐 여기 있어 줘!" },
-    { id: "d2-68", cat: "형용사·부사", type: "adv", article: "", word: "dort", extra: "장소 부사", meaning: "저기, 거기", example: "Dort links ist schon der Supermarkt.", exampleKo: "저기 왼쪽에 벌써 슈퍼마켓이 있어요." },
-    { id: "d2-69", cat: "형용사·부사", type: "adv", article: "", word: "jetzt", extra: "시간 부사", meaning: "지금", example: "Wir müssen jetzt sofort losgehen!", exampleKo: "우리 지금 당장 출발해야 해!" },
-    { id: "d2-70", cat: "형용사·부사", type: "adv", article: "", word: "sofort", extra: "시간 부사", meaning: "즉시, 당장", example: "Ich komme sofort!", exampleKo: "나 지금 바로 갈게!" },
-
-    // 5. A1 음식·음료·가족 확장 (25)
-    { id: "d2-71", cat: "음식·쇼핑", type: "noun", article: "das", word: "Fleisch", plural: "-", meaning: "고기", example: "Ich esse nicht oft Fleisch, lieber Gemüse.", exampleKo: "나는 고기는 자주 먹지 않고 채소를 더 좋아한다." },
-    { id: "d2-72", cat: "음식·쇼핑", type: "noun", article: "der", word: "Fisch", plural: "die Fische", meaning: "생선, 물고기", example: "In Hamburg gibt es sehr frischen Fisch.", exampleKo: "함부르크에는 아주 신선한 생선이 있다." },
-    { id: "d2-73", cat: "음식·쇼핑", type: "noun", article: "das", word: "Ei", plural: "die Eier", meaning: "달걀, 알", example: "Zum Frühstück esse ich gern ein Ei.", exampleKo: "아침 식사로 나는 달걀 하나 먹는 것을 좋아한다." },
-    { id: "d2-74", cat: "음식·쇼핑", type: "noun", article: "das", word: "Salz", plural: "die Salze", meaning: "소금", example: "Kannst du mir bitte das Salz geben?", exampleKo: "소금 좀 건네줄 수 있니?" },
-    { id: "d2-75", cat: "음식·쇼핑", type: "noun", article: "der", word: "Zucker", plural: "-", meaning: "설탕", example: "Ich trinke meinen Tee immer ohne Zucker.", exampleKo: "나는 차를 항상 설탕 없이 마신다." },
-    { id: "d2-76", cat: "음식·쇼핑", type: "noun", article: "die", word: "Butter", plural: "-", meaning: "버터", example: "Wir brauchen noch Brot und Butter.", exampleKo: "우리는 빵과 버터가 더 필요하다." },
-    { id: "d2-77", cat: "음식·쇼핑", type: "noun", article: "das", word: "Öl", plural: "die Öle", meaning: "기름, 오일", example: "Für den Salat nehme ich gutes Olivenöl.", exampleKo: "샐러드에는 좋은 올리브유를 쓴다." },
-    { id: "d2-78", cat: "음식·쇼핑", type: "noun", article: "die", word: "Kartoffel", plural: "die Kartoffeln", meaning: "감자", example: "Deutsche essen wirklich sehr gern Kartoffeln.", exampleKo: "독일인들은 정말 감자를 아주 좋아한다." },
-    { id: "d2-79", cat: "음식·쇼핑", type: "noun", article: "der", word: "Reis", plural: "-", meaning: "쌀, 밥", example: "Zu Hause koche ich meistens Reis.", exampleKo: "집에서 나는 주로 밥을 짓는다." },
-    { id: "d2-80", cat: "음식·쇼핑", type: "noun", article: "die", word: "Nudel", plural: "die Nudeln", meaning: "면, 파스타 (주로 복수)", example: "Die Kinder essen am liebsten Nudeln mit Tomatensoße.", exampleKo: "아이들은 토마토소스 파스타를 제일 좋아한다." },
-    { id: "d2-81", cat: "음식·쇼핑", type: "noun", article: "die", word: "Suppe", plural: "die Suppen", meaning: "수프, 국", example: "Wenn es kalt ist, möchte ich eine heiße Suppe.", exampleKo: "추울 때는 뜨거운 수프가 먹고 싶다." },
-    { id: "d2-82", cat: "음식·쇼핑", type: "noun", article: "der", word: "Salat", plural: "die Salate", meaning: "샐러드", example: "Ich nehme bitte einen kleinen Salat.", exampleKo: "작은 샐러드 하나 주세요." },
-    { id: "d2-83", cat: "음식·쇼핑", type: "noun", article: "der", word: "Kuchen", plural: "die Kuchen", meaning: "케이크", example: "Am Sonntag essen wir Kaffee und Kuchen.", exampleKo: "일요일에 우리는 커피와 케이크를 먹는다." },
-    { id: "d2-84", cat: "음식·쇼핑", type: "noun", article: "die", word: "Tomate", plural: "die Tomaten", meaning: "토마토", example: "Die Tomaten auf dem Markt sind rot und süß.", exampleKo: "시장의 토마토들은 빨갛고 달다." },
-    { id: "d2-85", cat: "음식·쇼핑", type: "noun", article: "die", word: "Banane", plural: "die Bananen", meaning: "바나나", example: "Morgens esse ich schnell eine Banane.", exampleKo: "아침에 나는 빠르게 바나나 하나를 먹는다." },
-    { id: "d2-86", cat: "음식·쇼핑", type: "noun", article: "das", word: "Bier", plural: "die Biere", meaning: "맥주", example: "Möchtest du ein Bier oder lieber einen Saft?", exampleKo: "맥주 마실래, 아니면 주스가 더 좋아?" },
-    { id: "d2-87", cat: "음식·쇼핑", type: "noun", article: "der", word: "Wein", plural: "die Weine", meaning: "와인, 포도주", example: "Zum Abendessen trinken wir ein Glas Wein.", exampleKo: "저녁 식사에 우리는 와인 한 잔을 마신다." },
-    { id: "d2-88", cat: "음식·쇼핑", type: "noun", article: "der", word: "Saft", plural: "die Säfte", meaning: "주스", example: "Ich hätte gern einen Apfelsaft, bitte.", exampleKo: "사과주스 한 잔 주세요." },
-    { id: "d2-89", cat: "음식·쇼핑", type: "noun", article: "die", word: "Flasche", plural: "die Flaschen", meaning: "병", example: "Bring bitte eine Flasche Wasser mit!", exampleKo: "물 한 병 좀 챙겨 와!" },
-    { id: "d2-90", cat: "음식·쇼핑", type: "noun", article: "das", word: "Glas", plural: "die Gläser", meaning: "유리잔, 유리", example: "Darf ich ein Glas Wasser haben?", exampleKo: "물 한 잔 받을 수 있을까요?" },
-    { id: "d2-91", cat: "가족·도시·교통", type: "noun", article: "der", word: "Sohn", plural: "die Söhne", meaning: "아들", example: "Ihr Sohn geht schon in die Schule.", exampleKo: "그녀의 아들은 벌써 학교에 다닌다." },
-    { id: "d2-92", cat: "가족·도시·교통", type: "noun", article: "die", word: "Tochter", plural: "die Töchter", meaning: "딸", example: "Meine Tochter lernt gerade Klavier spielen.", exampleKo: "내 딸은 지금 피아노 치는 법을 배우고 있다." },
-    { id: "d2-93", cat: "가족·도시·교통", type: "noun", article: "die", word: "Oma", plural: "die Omas", meaning: "할머니 (= die Großmutter)", example: "Am Wochenende besuchen wir unsere Oma.", exampleKo: "주말에 우리는 할머니를 찾아뵙는다." },
-    { id: "d2-94", cat: "가족·도시·교통", type: "noun", article: "der", word: "Opa", plural: "die Opas", meaning: "할아버지 (= der Großvater)", example: "Mein Opa erzählt immer tolle Geschichten.", exampleKo: "우리 할아버지는 항상 멋진 이야기를 들려주신다." },
-    { id: "d2-95", cat: "가족·도시·교통", type: "noun", article: "das", word: "Baby", plural: "die Babys", meaning: "아기", example: "Sei bitte leise, das Baby schläft schon!", exampleKo: "아기가 벌써 자니까 조용히 해 줘!" }
-  ],
-
-  grammar: {
-    notes: [
-      {
-        title: "1. 화법조동사 6개 (Modalverben) — 현재 변화 & 문장 괄호",
-        bullets: [
-          "<b>절대 규칙 1</b>: 단수 1인칭(<code>ich</code>)과 3인칭(<code>er/sie/es</code>)은 <b>형태가 100% 같고 어미(-e/-t)가 없습니다!</b>",
-          "<b>절대 규칙 2 (Satzklammer)</b>: 화법조동사는 <b>2번 자리</b>, 본동사 원형(Infinitiv)은 <b>문장 맨 끝</b>에 옵니다. 예: <code>Ich <b>muss</b> heute viel <b>lernen</b>.</code>",
-          "<b>의미 주의</b>: <code>nicht müssen</code> = 할 필요 없다(불필요) vs <code>nicht dürfen</code> = <b>하면 안 된다(금지!)</b>"
-        ],
-        table: {
-          headers: ["인칭", "können (능력)", "müssen (필수)", "dürfen (허가)", "wollen (의지)", "sollen (권고)", "mögen / möchte"],
-          rows: [
-            ["ich", "<b>kann</b>", "<b>muss</b>", "<b>darf</b>", "<b>will</b>", "<b>soll</b>", "<b>mag</b> / möchte"],
-            ["du", "kannst", "musst", "darfst", "willst", "sollst", "magst / möchtest"],
-            ["er / sie / es", "<b>kann</b>", "<b>muss</b>", "<b>darf</b>", "<b>will</b>", "<b>soll</b>", "<b>mag</b> / möchte"],
-            ["wir / sie / Sie", "können", "müssen", "dürfen", "wollen", "sollen", "mögen / möchten"],
-            ["ihr", "könnt", "müsst", "dürft", "wollt", "sollt", "mögt / möchtet"]
-          ]
-        },
-        tip: "회화에서 '원하다'를 공손하게 말할 때는 <code>will</code>(직설적)보다 <code>möchte</code>(~하고 싶어요)를 쓰세요! 예: <code>Ich möchte bitte einen Kaffee.</code>"
-      },
-      {
-        title: "2. 소유관사 (Possessivartikel) — ein / kein과 어미 변화 100% 동일!",
-        bullets: [
-          "소유자 어간: <code>ich→mein</code>, <code>du→dein</code>, <code>er/es→sein</code>, <code>sie(그녀)→ihr</code>, <code>wir→unser</code>, <code>ihr→euer</code>, <code>sie(그들)→ihr</code>, <code>Sie→Ihr</code>",
-          "어미는 <b>뒤에 오는 명사의 성·수·격</b>에 맞춰 <code>ein/kein</code>과 완전히 똑같이 붙습니다!",
-          "<b>주의 (`euer`)</b>: 뒤에 어미가 붙으면 가운데 <code>e</code>가 탈락합니다! → <code>eure Tasche</code> (❌ euere), <code>euren Bruder</code>, <code>eurem Freund</code>"
-        ],
-        table: {
-          headers: ["격 (Kasus)", "남성 (der Bruder)", "여성 (die Tasche)", "중성 (das Handy)", "복수 (die Eltern)"],
-          rows: [
-            ["1격 Nominativ", "mein Bruder", "mein<b>e</b> Tasche", "mein Handy", "mein<b>e</b> Eltern"],
-            ["4격 Akkusativ", "mein<b>en</b> Bruder", "mein<b>e</b> Tasche", "mein Handy", "mein<b>e</b> Eltern"],
-            ["3격 Dativ", "mein<b>em</b> Bruder", "mein<b>er</b> Tasche", "mein<b>em</b> Handy", "mein<b>en</b> Eltern"]
-          ]
-        },
-        tip: "예시 체크: '그녀의 오빠(남성)를 본다' → 소유자는 그녀(<code>ihr-</code>) + 명사는 남성 4격(<code>-en</code>) = <code>Ich sehe <b>ihren</b> Bruder.</code>"
-      },
-      {
-        title: "3. 명령형 (Imperativ) — du · ihr · Sie 3가지 형태",
-        bullets: [
-          "<b>Sie형 (존댓말)</b>: 동사 원형 + <code>Sie</code>! 예: <code>Sprechen Sie bitte langsam!</code> / <code>Seien Sie pünktlich!</code>",
-          "<b>ihr형 (너희들)</b>: 현재형에서 <code>ihr</code>만 빼면 끝! 예: <code>Kommt schnell!</code> / <code>Lest den Text!</code>",
-          "<b>du형 (친한 1명)</b>: 현재형에서 <code>-st</code>와 <code>du</code>를 제거합니다. 단, <b><code>e→i/ie</code> 변모음은 유지</b>(<code>Sprich! Lies! Nimm! Iss! Hilf!</code>), <b><code>a→ä</code> 움라우트는 탈락</b>(<code>Fahr! Schlaf!</code>)!"
-        ],
-        table: {
-          headers: ["동사 원형", "du형 (반말)", "ihr형 (너희)", "Sie형 (존댓말)"],
-          rows: [
-            ["kommen (규칙)", "<b>Komm!</b>", "Kommt!", "Kommen Sie!"],
-            ["warten (-t/-d 어간)", "<b>Warte!</b>", "Wartet!", "Warten Sie!"],
-            ["sprechen (e→i 유지)", "<b>Sprich!</b>", "Sprecht!", "Sprechen Sie!"],
-            ["lesen (e→ie 유지)", "<b>Lies!</b>", "Lest!", "Lesen Sie!"],
-            ["nehmen (e→i 유지)", "<b>Nimm!</b>", "Nehmt!", "Nehmen Sie!"],
-            ["fahren (ä→a 탈락!)", "<b>Fahr!</b>", "Fahrt!", "Fahren Sie!"],
-            ["sein (완전 불규칙)", "<b>Sei!</b>", "Seid!", "Seien Sie!"]
-          ]
-        },
-        tip: "부탁할 때는 문장 끝에 <code>bitte</code>나 <code>doch mal</code>을 붙이면 명령이 훨씬 부드러운 권유가 됩니다! 예: <code>Hilf mir bitte kurz!</code>"
-      }
-    ],
-    drills: [
-      { id: "g2-01", type: "choice", prompt: "Er ______ sehr gut Deutsch sprechen. (können)", options: ["könnt", "kanst", "kann", "kannen"], answer: "kann", explain: "화법조동사 er/sie/es는 ich와 동일하며 어미가 붙지 않습니다 → er kann." },
-      { id: "g2-02", type: "choice", prompt: "Hier ______ man nicht rauchen! (금지: ~하면 안 된다)", options: ["muss", "darf", "will", "mag"], answer: "darf", explain: "금지(~하면 안 된다)는 nicht dürfen입니다! nicht müssen은 '할 필요 없다'입니다." },
-      { id: "g2-03", type: "choice", prompt: "Der Arzt sagt, ich ______ viel Wasser trinken. (권고·지시)", options: ["soll", "kann", "darf", "mag"], answer: "soll", explain: "의사 등 타인의 권고·지시를 전달할 때는 sollen을 씁니다 (ich soll)." },
-      { id: "g2-04", type: "choice", prompt: "어순이 올바른 문장을 고르세요. (나는 오늘 빵을 사야 한다)", options: ["Ich muss kaufen heute Brot.", "Ich heute muss Brot kaufen.", "Ich muss heute Brot kaufen.", "Heute ich muss Brot kaufen."], answer: "Ich muss heute Brot kaufen.", explain: "Satzklammer! 화법조동사 muss가 2번 자리, 원형 kaufen이 문장 맨 끝입니다." },
-      { id: "g2-05", type: "choice", prompt: "Ich suche ______ Schlüssel. (der Schlüssel, 나의)", options: ["mein", "meine", "meinen", "meinem"], answer: "meinen", explain: "suchen + 4격, der Schlüssel은 남성 명사이므로 4격은 meinen입니다." },
-      { id: "g2-06", type: "choice", prompt: "Er hilft ______ Mutter in der Küche. (die Mutter, 그의)", options: ["sein", "seine", "seinen", "seiner"], answer: "seiner", explain: "helfen + 3격, die Mutter는 여성 명사이므로 여성 3격 어미 -er → seiner." },
-      { id: "g2-07", type: "choice", prompt: "Wo ist ______ Tasche? (die Tasche, 너희들의 — euer)", options: ["euer", "euere", "eure", "euren"], answer: "eure", explain: "euer에 어미 -e가 붙으면 가운데 e가 탈락해 eure가 됩니다!" },
-      { id: "g2-08", type: "choice", prompt: "Sie gibt ______ Bruder das Geld. (der Bruder, 그녀의)", options: ["ihr", "ihre", "ihren", "ihrem"], answer: "ihrem", explain: "geben + 3격(사람). 소유자 그녀(ihr-) + 남성 3격(-em) = ihrem." },
-      { id: "g2-09", type: "choice", prompt: "du형 명령형이 올바른 것은? (nehmen: 지하철을 타!)", options: ["Nehm die U-Bahn!", "Nimmst die U-Bahn!", "Nimm die U-Bahn!", "Nehme die U-Bahn!"], answer: "Nimm die U-Bahn!", explain: "e→i 모음변화 동사는 du형 명령형에서 변모음을 유지합니다 (du nimmst → Nimm!)." },
-      { id: "g2-10", type: "choice", prompt: "du형 명령형이 올바른 것은? (fahren: 천천히 운전해!)", options: ["Fähr langsam!", "Fahr langsam!", "Fährst langsam!", "Fahrt langsam!"], answer: "Fahr langsam!", explain: "a→ä 움라우트는 du형 명령형에서 탈락합니다! (du fährst → Fahr!)." },
-      { id: "g2-11", type: "input", prompt: "빈칸에 알맞은 화법조동사를 쓰세요(wollen): Wir ______ morgen nach München fahren.", answer: "wollen", explain: "wir(복수 1인칭)는 원형과 동일한 wollen입니다." },
-      { id: "g2-12", type: "input", prompt: "빈칸에 알맞은 화법조동사를 쓰세요(müssen): Du ______ heute früh schlafen.", answer: "musst", explain: "müssen의 du형은 musst입니다." },
-      { id: "g2-13", type: "input", prompt: "빈칸에 알맞은 화법조동사를 쓰세요(dürfen): ______ ich hier mit Karte bezahlen? (대문자 시작)", answer: "Darf", accept: ["Darf", "darf"], explain: "dürfen의 ich형은 darf입니다." },
-      { id: "g2-14", type: "input", prompt: "빈칸에 알맞은 소유관사를 쓰세요: Ich besuche heute ______ Eltern. (die Eltern, 나의)", answer: "meine", explain: "복수 4격 소유관사는 meine입니다." },
-      { id: "g2-15", type: "input", prompt: "빈칸에 알맞은 소유관사를 쓰세요: Wir fahren mit ______ Auto. (das Auto, 우리의 — mit + 3격)", answer: "unserem", accept: ["unserem", "unsrem"], explain: "mit + 3격, 중성(das Auto) 3격 어미 -em → unserem." },
-      { id: "g2-16", type: "input", prompt: "빈칸에 알맞은 소유관사를 쓰세요: Kannst du ______ Freund helfen? (der Freund, 너의)", answer: "deinem", explain: "helfen + 3격, 남성 3격 어미 -em → deinem." },
-      { id: "g2-17", type: "input", prompt: "du형 명령형을 쓰세요(sprechen): ______ bitte etwas langsamer! (대문자 시작)", answer: "Sprich", accept: ["Sprich", "sprich"], explain: "du sprichst → -st 제거, e→i 유지 → Sprich!" },
-      { id: "g2-18", type: "input", prompt: "du형 명령형을 쓰세요(lesen): ______ diesen Satz laut! (대문자 시작)", answer: "Lies", accept: ["Lies", "lies"], explain: "du liest → e→ie 유지 → Lies!" },
-      { id: "g2-19", type: "input", prompt: "du형 명령형을 쓰세요(sein): ______ bitte pünktlich! (대문자 시작)", answer: "Sei", accept: ["Sei", "sei"], explain: "sein의 du형 명령형은 불규칙 Sei!입니다." },
-      { id: "g2-20", type: "input", prompt: "한→독 작문: 나는 카드로 결제하고 싶어요. (möchte, mit Karte, bezahlen 사용)", answer: "Ich möchte mit Karte bezahlen.", accept: ["Ich möchte mit Karte bezahlen", "Ich möchte mit Karte bezahlen.", "Ich möchte bitte mit Karte bezahlen.", "Ich möchte bitte mit Karte bezahlen"], explain: "화법조동사 möchte가 2번 자리, 원형 bezahlen이 문장 맨 끝으로 옵니다." }
-    ]
-  },
-
-  readings: [
+  "vocab": [
     {
-      id: "r2-1",
-      title: "Text 1 · Ein hektischer Samstag in München",
-      level: "A1+",
-      sentences: [
-        { de: "Am Samstag will Lukas endlich entspannen, aber er muss noch viele Dinge erledigen!", ko: "토요일에 루카스는 드디어 쉬려고 하지만, 아직 처리해야 할 일이 아주 많다!" },
-        { de: "Zuerst braucht er frisches Obst, Brot und Milch für das Wochenende.", ko: "먼저 그는 주말에 먹을 신선한 과일과 빵, 우유가 필요하다." },
-        { de: "Deshalb geht er schon um acht Uhr in den Supermarkt.", ko: "그래서 그는 벌써 8시에 슈퍼마켓에 간다." },
-        { de: "An der Kasse sucht er plötzlich seine Karte, aber seine Tasche ist leer!", ko: "계산대에서 그는 갑자기 카드를 찾지만, 가방이 비어 있다!" },
-        { de: "Oh nein! Wo ist mein Geld? Habe ich meinen Schlüssel und meine Karte zu Hause vergessen?", ko: "아, 안 돼! 내 돈 어디 있지? 집에서 열쇠랑 카드를 깜빡했나?" },
-        { de: "Zum Glück kommt gerade seine Schwester Anna vorbei.", ko: "다행히 마침 그의 여동생 안나가 지나간다." },
-        { de: "Sie lacht und sagt: Kein Problem, Lukas! Ich bezahle heute dein Essen.", ko: "그녀는 웃으며 말한다: 괜찮아, 루카스! 오늘 네 음식은 내가 결제할게." },
-        { de: "Aber dafür musst du heute Abend für unsere Eltern kochen!", ko: "하지만 대신 오늘 저녁에 우리 부모님을 위해 네가 요리해야 해!" },
-        { de: "Lukas antwortet sofort: Abgemacht! Nimm jetzt schon mal meine Tasche, wir fahren mit der U-Bahn nach Hause!", ko: "루카스가 즉시 대답한다: 좋아, 약속해! 우선 내 가방 좀 들어, 우리 지하철 타고 집에 가자!" }
-      ],
-      glossary: {
-        "hektischer": { base: "hektisch", meaning: "정신없는, 분주한" },
-        "will": { base: "wollen (화법조동사)", meaning: "~하려고 하다, 원하다" },
-        "entspannen": { base: "entspannen", meaning: "긴장을 풀다, 쉬다" },
-        "erledigen": { base: "erledigen (+4격)", meaning: "(일을) 처리하다, 끝내다" },
-        "Deshalb": { base: "deshalb (1번 자리 부사)", meaning: "그래서, 그러므로 (뒤에 도치!)" },
-        "Kasse": { base: "die Kasse, -n", meaning: "계산대" },
-        "plötzlich": { base: "plötzlich", meaning: "갑자기" },
-        "leer": { base: "leer", meaning: "비어 있는" },
-        "vergessen": { base: "vergessen (P.II: vergessen)", meaning: "잊어버리다, 깜빡하다" },
-        "Glück": { base: "zum Glück", meaning: "다행히도!" },
-        "dafür": { base: "dafür", meaning: "그 대신에, 그에 대해" },
-        "Abgemacht": { base: "Abgemacht!", meaning: "약속! 합의 완료! (회화 필수)" },
-        "Nimm": { base: "nehmen (du 명령형)", meaning: "들어! 받아! 취해!" }
-      },
-      questions: [
-        { q: "Warum hat Lukas an der Kasse ein Problem?", options: ["Der Supermarkt ist schon geschlossen.", "Er hat seine Karte und sein Geld nicht in seiner Tasche.", "Er findet kein frisches Obst."], answer: 1 },
-        { q: "Was muss Lukas für seine Schwester Anna machen?", options: ["Er muss ihr ein Buch kaufen.", "Er muss heute Abend für ihre Eltern kochen.", "Er muss mit dem Auto fahren."], answer: 1 },
-        { q: "Wie fahren Lukas und Anna nach Hause?", options: ["Mit dem Bus", "Mit dem Fahrrad", "Mit der U-Bahn"], answer: 2 }
-      ]
+      "id": "d1-19",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "der",
+      "word": "Mensch",
+      "plural": "die Menschen",
+      "meaning": "사람, 인간",
+      "example": "Ich möchte mit Menschen aus Berlin sprechen.",
+      "exampleKo": "나는 베를린 사람들과 이야기하고 싶다."
     },
     {
-      id: "r2-2",
-      title: "Text 2 · Im Restaurant und am Bahnhof (실전 대화)",
-      level: "A1+",
-      sentences: [
-        { de: "Gast: Entschuldigung! Können Sie mir bitte die Speisekarte bringen?", ko: "손님: 실례합니다! 메뉴판 좀 가져다주시겠어요?" },
-        { de: "Kellnerin: Sehr gern! Hier ist die Karte. Möchten Sie zuerst etwas trinken?", ko: "직원: 기꺼이요! 여기 메뉴판입니다. 먼저 마실 것 좀 주문하시겠어요?" },
-        { de: "Gast: Ja, ich möchte bitte einen heißen Tee und ein Wasser. Und zum Essen nehme ich die Gemüsesuppe.", ko: "손님: 네, 따뜻한 차 한 잔과 물 한 잔 주세요. 그리고 식사는 채소 수프로 할게요." },
-        { de: "Kellnerin: Eine gute Wahl! Ich bringe das Essen sofort.", ko: "직원: 탁월한 선택이세요! 음식 바로 가져다드릴게요." },
-        { de: "Gast: Danke! Ach, darf ich später mit Karte bezahlen? Mein Zug fährt nämlich schon um 14 Uhr!", ko: "손님: 감사합니다! 아, 나중에 카드로 결제해도 되나요? 제 기차가 14시에 바로 출발하거든요!" },
-        { de: "Kellnerin: Klar, kein Problem! Aber warten Sie nicht zu lange, der Bahnhof ist zehn Minuten zu Fuß entfernt.", ko: "직원: 물론이죠, 문제없어요! 하지만 너무 오래 기다리진 마세요, 기차역이 걸어서 10분 거리에 있거든요." },
-        { de: "Gast: Oh, danke für den Tipp! Können Sie mir kurz den Weg erklären?", ko: "손님: 아, 꿀팁 감사해요! 길 좀 짧게 설명해 주시겠어요?" },
-        { de: "Kellnerin: Gern! Gehen Sie hier rechts aus der Tür, laufen Sie diese Straße geradeaus und nehmen Sie dann die zweite Straße links. Dort sehen Sie sofort den großen Bahnhof!", ko: "직원: 네! 여기 문에서 오른쪽으로 나가셔서, 이 길을 따라 직진하시고, 두 번째 골목에서 왼쪽으로 도세요. 거기서 바로 큰 기차역이 보이실 거예요!" }
-      ],
-      glossary: {
-        "Speisekarte": { base: "die Speisekarte, -n", meaning: "메뉴판" },
-        "Gemüsesuppe": { base: "die Gemüsesuppe, -n", meaning: "채소 수프 (Gemüse + Suppe 합성어)" },
-        "Wahl": { base: "die Wahl, -en", meaning: "선택 (Eine gute Wahl! 좋은 선택!)" },
-        "nämlich": { base: "nämlich", meaning: "왜냐하면 ~거든요 (문장 중간 이유 설명)" },
-        "entfernt": { base: "entfernt sein", meaning: "(얼마만큼) 떨어져 있다" },
-        "Tipp": { base: "der Tipp, -s", meaning: "팁, 조언" },
-        "erklären": { base: "erklären (+3격 +4격)", meaning: "설명하다" },
-        "geradeaus": { base: "geradeaus", meaning: "곧장, 직진해서" },
-        "nehmen": { base: "nehmen (Sie 명령형: nehmen Sie)", meaning: "(길/교통수단을) 선택하다, 타다" }
+      "id": "d1-20",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "der",
+      "word": "Freund",
+      "plural": "die Freunde",
+      "meaning": "친구(남), 남자친구",
+      "example": "Ich helfe meinem Freund.",
+      "exampleKo": "나는 내 친구를 돕는다."
+    },
+    {
+      "id": "d1-21",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Freundin",
+      "plural": "die Freundinnen",
+      "meaning": "친구(여), 여자친구",
+      "example": "Meine Freundin wohnt in München.",
+      "exampleKo": "내 여자 친구는 뮌헨에 산다."
+    },
+    {
+      "id": "d1-22",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Familie",
+      "plural": "die Familien",
+      "meaning": "가족",
+      "example": "Meine Familie lebt in Korea.",
+      "exampleKo": "우리 가족은 한국에 산다."
+    },
+    {
+      "id": "d1-23",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Sprache",
+      "plural": "die Sprachen",
+      "meaning": "언어",
+      "example": "Deutsch ist eine logische Sprache.",
+      "exampleKo": "독일어는 논리적인 언어다."
+    },
+    {
+      "id": "d1-24",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "das",
+      "word": "Wort",
+      "plural": "die Wörter (단어) / die Worte (말)",
+      "meaning": "단어, 말",
+      "example": "Ich lerne heute fünfundfünfzig neue Wörter.",
+      "exampleKo": "나는 오늘 새 단어 55개를 외운다."
+    },
+    {
+      "id": "d1-25",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "der",
+      "word": "Satz",
+      "plural": "die Sätze",
+      "meaning": "문장",
+      "example": "Ich verstehe diesen Satz sehr gut.",
+      "exampleKo": "나는 이 문장을 아주 잘 이해한다."
+    },
+    {
+      "id": "d1-26",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "das",
+      "word": "Buch",
+      "plural": "die Bücher",
+      "meaning": "책",
+      "example": "Ich lese bald ein deutsches Buch.",
+      "exampleKo": "나는 곧 독일어 책을 읽을 것이다."
+    },
+    {
+      "id": "d1-27",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Frage",
+      "plural": "die Fragen",
+      "meaning": "질문",
+      "example": "Ich habe noch eine Frage.",
+      "exampleKo": "질문이 하나 더 있어요."
+    },
+    {
+      "id": "d1-28",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Antwort",
+      "plural": "die Antworten",
+      "meaning": "대답",
+      "example": "Die Antwort ist genau richtig.",
+      "exampleKo": "그 대답은 정확히 맞다."
+    },
+    {
+      "id": "d1-29",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "das",
+      "word": "Ziel",
+      "plural": "die Ziele",
+      "meaning": "목표",
+      "example": "Mein Ziel ist das Niveau B2.",
+      "exampleKo": "내 목표는 B2 수준이다."
+    },
+    {
+      "id": "d1-30",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Arbeit",
+      "plural": "die Arbeiten",
+      "meaning": "일, 직장",
+      "example": "Nach der Arbeit gehe ich nach Hause.",
+      "exampleKo": "퇴근 후 나는 집에 간다."
+    },
+    {
+      "id": "d1-31",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Wohnung",
+      "plural": "die Wohnungen",
+      "meaning": "집, 아파트",
+      "example": "Wir suchen eine große Wohnung.",
+      "exampleKo": "우리는 큰 아파트를 찾고 있다."
+    },
+    {
+      "id": "d1-32",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "das",
+      "word": "Zimmer",
+      "plural": "die Zimmer",
+      "meaning": "방",
+      "example": "Mein Zimmer ist ruhig und hell.",
+      "exampleKo": "내 방은 조용하고 밝다."
+    },
+    {
+      "id": "d1-33",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "der",
+      "word": "Tisch",
+      "plural": "die Tische",
+      "meaning": "책상, 테이블",
+      "example": "Das Buch liegt auf dem Tisch.",
+      "exampleKo": "그 책은 책상 위에 놓여 있다."
+    },
+    {
+      "id": "d1-34",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "der",
+      "word": "Kaffee",
+      "plural": "die Kaffees",
+      "meaning": "커피",
+      "example": "Ich möchte bitte einen Kaffee.",
+      "exampleKo": "커피 한 잔 주세요."
+    },
+    {
+      "id": "d1-35",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "das",
+      "word": "Wasser",
+      "plural": "-",
+      "meaning": "물",
+      "example": "Trinkst du ein Wasser oder einen Tee?",
+      "exampleKo": "물 마실래, 아니면 차 마실래?"
+    },
+    {
+      "id": "d1-36",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Nachricht",
+      "plural": "die Nachrichten",
+      "meaning": "메시지, 소식 / (복수) 뉴스",
+      "example": "Ich lese jeden Tag deutsche Nachrichten.",
+      "exampleKo": "나는 매일 독일 뉴스를 읽는다."
+    },
+    {
+      "id": "d1-57",
+      "cat": "형용사·부사",
+      "type": "adj",
+      "article": "",
+      "word": "wichtig",
+      "extra": "반대: unwichtig",
+      "meaning": "중요한",
+      "example": "Der Artikel ist im Deutschen sehr wichtig.",
+      "exampleKo": "독일어에서 관사는 매우 중요하다."
+    },
+    {
+      "id": "d1-58",
+      "cat": "형용사·부사",
+      "type": "adj",
+      "article": "",
+      "word": "schwer",
+      "extra": "반대: leicht",
+      "meaning": "어려운, 무거운",
+      "example": "Die Aufgabe ist nicht schwer.",
+      "exampleKo": "그 과제는 어렵지 않다."
+    },
+    {
+      "id": "d1-59",
+      "cat": "형용사·부사",
+      "type": "adj",
+      "article": "",
+      "word": "leicht",
+      "extra": "반대: schwer",
+      "meaning": "쉬운, 가벼운",
+      "example": "Das Wort ist ganz leicht.",
+      "exampleKo": "그 단어는 아주 쉽다."
+    },
+    {
+      "id": "d1-60",
+      "cat": "형용사·부사",
+      "type": "adj",
+      "article": "",
+      "word": "schnell",
+      "extra": "반대: langsam",
+      "meaning": "빠른, 빨리",
+      "example": "Ich lerne sehr schnell.",
+      "exampleKo": "나는 아주 빨리 배운다."
+    },
+    {
+      "id": "d1-61",
+      "cat": "형용사·부사",
+      "type": "adj",
+      "article": "",
+      "word": "langsam",
+      "extra": "반대: schnell",
+      "meaning": "느린, 천천히",
+      "example": "Sprechen Sie bitte etwas langsamer.",
+      "exampleKo": "조금만 더 천천히 말씀해 주세요."
+    },
+    {
+      "id": "d1-62",
+      "cat": "형용사·부사",
+      "type": "adj",
+      "article": "",
+      "word": "neu",
+      "extra": "반대: alt",
+      "meaning": "새로운",
+      "example": "Ich habe ein neues Ziel.",
+      "exampleKo": "나에게는 새로운 목표가 있다."
+    },
+    {
+      "id": "d1-63",
+      "cat": "형용사·부사",
+      "type": "adj",
+      "article": "",
+      "word": "richtig",
+      "extra": "반대: falsch",
+      "meaning": "맞는, 옳은",
+      "example": "Ja, das ist völlig richtig!",
+      "exampleKo": "네, 그건 완전히 맞아요!"
+    },
+    {
+      "id": "d1-64",
+      "cat": "형용사·부사",
+      "type": "adj",
+      "article": "",
+      "word": "falsch",
+      "extra": "반대: richtig",
+      "meaning": "틀린, 잘못된",
+      "example": "Keine Angst vor falschen Sätzen!",
+      "exampleKo": "틀린 문장을 두려워하지 마세요!"
+    },
+    {
+      "id": "d1-65",
+      "cat": "형용사·부사",
+      "type": "adj",
+      "article": "",
+      "word": "genau",
+      "extra": "회화: Genau! (맞아!)",
+      "meaning": "정확한, 딱",
+      "example": "Genau, so funktioniert die Regel.",
+      "exampleKo": "딱 맞아, 그 규칙은 그렇게 작동해."
+    },
+    {
+      "id": "d1-66",
+      "cat": "형용사·부사",
+      "type": "adv",
+      "article": "",
+      "word": "heute",
+      "extra": "시간 부사",
+      "meaning": "오늘",
+      "example": "Heute fängt mein Bootcamp an.",
+      "exampleKo": "오늘 내 부트캠프가 시작된다."
+    },
+    {
+      "id": "d1-67",
+      "cat": "형용사·부사",
+      "type": "adv",
+      "article": "",
+      "word": "morgen",
+      "extra": "시간 부사",
+      "meaning": "내일",
+      "example": "Morgen lerne ich Modalverben.",
+      "exampleKo": "내일 나는 화법조동사를 배운다."
+    },
+    {
+      "id": "d1-68",
+      "cat": "형용사·부사",
+      "type": "adv",
+      "article": "",
+      "word": "immer",
+      "extra": "빈도 100%",
+      "meaning": "항상",
+      "example": "Das Verb steht immer an Position zwei.",
+      "exampleKo": "동사는 항상 2번 자리에 온다."
+    },
+    {
+      "id": "d1-69",
+      "cat": "형용사·부사",
+      "type": "adv",
+      "article": "",
+      "word": "oft",
+      "extra": "반대: selten",
+      "meaning": "자주",
+      "example": "Ich spreche oft laut mit mir selbst.",
+      "exampleKo": "나는 자주 혼잣말을 크게 한다."
+    },
+    {
+      "id": "d1-70",
+      "cat": "형용사·부사",
+      "type": "adv",
+      "article": "",
+      "word": "manchmal",
+      "extra": "빈도 부사",
+      "meaning": "가끔",
+      "example": "Manchmal trinke ich Tee statt Kaffee.",
+      "exampleKo": "가끔 나는 커피 대신 차를 마신다."
+    },
+    {
+      "id": "d1-76",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "der",
+      "word": "Mann",
+      "plural": "die Männer",
+      "meaning": "남자, 남편",
+      "example": "Der Mann dort ist mein Deutschlehrer.",
+      "exampleKo": "저기 있는 남자는 내 독일어 선생님이다."
+    },
+    {
+      "id": "d1-77",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Frau",
+      "plural": "die Frauen",
+      "meaning": "여자, 아내, ~씨(존칭)",
+      "example": "Guten Tag, Frau Weber! Wie geht es Ihnen?",
+      "exampleKo": "안녕하세요, 베버 씨! 어떻게 지내세요?"
+    },
+    {
+      "id": "d1-78",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "der",
+      "word": "Junge",
+      "plural": "die Jungen",
+      "meaning": "소년, 남자아이",
+      "example": "Der Junge spielt gern Fußball im Park.",
+      "exampleKo": "그 남자아이는 공원에서 축구하는 것을 좋아한다."
+    },
+    {
+      "id": "d1-79",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "das",
+      "word": "Mädchen",
+      "plural": "die Mädchen",
+      "meaning": "소녀, 여자아이 (-chen 중성!)",
+      "example": "Das Mädchen liest ein dickes Buch.",
+      "exampleKo": "그 여자아이는 두꺼운 책을 읽고 있다."
+    },
+    {
+      "id": "d1-80",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "das",
+      "word": "Land",
+      "plural": "die Länder",
+      "meaning": "나라, 시골",
+      "example": "Deutschland ist ein interessantes Land.",
+      "exampleKo": "독일은 흥미로운 나라다."
+    },
+    {
+      "id": "d1-81",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "die",
+      "word": "Heimat",
+      "plural": "-",
+      "meaning": "고향, 조국",
+      "example": "Meine Heimat ist Südkorea.",
+      "exampleKo": "내 고향은 대한민국이다."
+    },
+    {
+      "id": "d1-82",
+      "cat": "사람·생활",
+      "type": "noun",
+      "article": "das",
+      "word": "Ausland",
+      "plural": "-",
+      "meaning": "외국, 해외 (im Ausland)",
+      "example": "Ich möchte ein Jahr im Ausland studieren.",
+      "exampleKo": "나는 1년 동안 해외에서 유학하고 싶다."
+    },
+    {
+      "id": "d1-95",
+      "cat": "학습·도구",
+      "type": "noun",
+      "article": "der",
+      "word": "Bleistift",
+      "plural": "die Bleistifte",
+      "meaning": "연필",
+      "example": "Schreib die Antwort erst mit Bleistift.",
+      "exampleKo": "답은 먼저 연필로 써 봐."
+    },
+    {
+      "id": "d7-01",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Herzlich willkommen!",
+      "extra": "환영 인사",
+      "meaning": "진심으로 환영합니다!",
+      "example": "Herzlich willkommen in unserem Deutschkurs!",
+      "exampleKo": "우리 독일어 강좌에 오신 것을 진심으로 환영합니다!"
+    },
+    {
+      "id": "d7-02",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Auf Wiedersehen!",
+      "extra": "전화 끝인사: Auf Wiederhören!",
+      "meaning": "안녕히 계세요! / 또 뵙겠습니다!",
+      "example": "Vielen Dank für Ihre Hilfe und auf Wiedersehen!",
+      "exampleKo": "도와주셔서 정말 감사드리며 안녕히 계세요!"
+    },
+    {
+      "id": "d7-03",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Bis bald!",
+      "extra": "Bis später!(이따 봐) / Bis morgen!(내일 봐)",
+      "meaning": "곧 다시 봐요!",
+      "example": "Ich muss jetzt los — mach's gut und bis bald!",
+      "exampleKo": "나 지금 출발해야 해 — 잘 지내고 곧 봐!"
+    },
+    {
+      "id": "d7-04",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Schönes Wochenende!",
+      "extra": "답변: Danke, gleichfalls! (당신도요!)",
+      "meaning": "좋은 주말 보내세요!",
+      "example": "Schönes Wochenende! — Danke, Ihnen gleichfalls!",
+      "exampleKo": "좋은 주말 보내세요! — 감사합니다, 선생님도요!"
+    },
+    {
+      "id": "d7-05",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Vielen Dank im Voraus!",
+      "extra": "공식·비즈니스 이메일 필수",
+      "meaning": "미리 깊이 감사드립니다!",
+      "example": "Bitte schicken Sie mir die Infos. Vielen Dank im Voraus!",
+      "exampleKo": "정보를 보내 주세요. 미리 깊이 감사드립니다!"
+    },
+    {
+      "id": "d7-06",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Mit freundlichen Grüßen",
+      "extra": "친근한 끝인사: Viele Grüße",
+      "meaning": "(이메일 맺음말) 정중한 인사를 드리며",
+      "example": "Mit freundlichen Grüßen, Minjun Kim",
+      "exampleKo": "정중한 인사를 드리며, 김민준 드림"
+    },
+    {
+      "id": "d7-07",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Es tut mir leid!",
+      "extra": "사과·유감 표현",
+      "meaning": "정말 죄송합니다! / 유감입니다!",
+      "example": "Es tut mir wirklich leid, ich habe den Bus verpasst.",
+      "exampleKo": "정말 죄송해요, 제가 버스를 놓쳤습니다."
+    },
+    {
+      "id": "d7-08",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Kein Problem!",
+      "extra": "비슷: Macht nichts! (괜찮아요!)",
+      "meaning": "전혀 문제없어요! 괜찮아요!",
+      "example": "Entschuldigung für die Verspätung! — Kein Problem!",
+      "exampleKo": "늦어서 죄송합니다! — 괜찮아요, 문제없어요!"
+    },
+    {
+      "id": "d7-09",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Gute Besserung!",
+      "extra": "아픈 사람에게 하는 인사",
+      "meaning": "빠른 쾌유를 빕니다! 몸 조리 잘하세요!",
+      "example": "Du hast Fieber? Ruh dich gut aus und gute Besserung!",
+      "exampleKo": "열이 난다고? 푹 쉬고 빨리 나아!"
+    },
+    {
+      "id": "d7-10",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Herzlichen Glückwunsch!",
+      "extra": "+ zum Geburtstag / zur Prüfung",
+      "meaning": "진심으로 축하합니다!",
+      "example": "Herzlichen Glückwunsch zur bestandenen A1-Prüfung!",
+      "exampleKo": "A1 시험 합격을 진심으로 축하합니다!"
+    },
+    {
+      "id": "d7-11",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Viel Erfolg!",
+      "extra": "시험·발표 앞둔 사람에게 (행운: Viel Glück!)",
+      "meaning": "건투를 빕니다! 좋은 결과 있기를!",
+      "example": "Morgen beginnt Phase A2 — viel Erfolg dabei!",
+      "exampleKo": "내일 A2 단계가 시작되네 — 건투를 빌어!"
+    },
+    {
+      "id": "d7-12",
+      "cat": "인사·이메일 관용구",
+      "type": "adv",
+      "article": "",
+      "word": "Guten Appetit!",
+      "extra": "식사 시작 인사",
+      "meaning": "맛있게 드세요!",
+      "example": "Das Essen ist fertig — guten Appetit zusammen!",
+      "exampleKo": "식사 준비 다 됐어요 — 다 같이 맛있게 드세요!"
+    },
+    {
+      "id": "d7-46",
+      "cat": "학습·도구",
+      "type": "noun",
+      "article": "das",
+      "word": "Wörterbuch",
+      "plural": "die Wörterbücher",
+      "meaning": "사전",
+      "example": "Bei neuen Texten benutze ich oft ein Wörterbuch.",
+      "exampleKo": "새로운 지문을 볼 때 나는 자주 사전을 사용한다."
+    },
+    {
+      "id": "d7-47",
+      "cat": "학습·도구",
+      "type": "noun",
+      "article": "der",
+      "word": "Kalender",
+      "plural": "die Kalender",
+      "meaning": "달력, 일정표",
+      "example": "Ich schreibe jeden Termin sofort in meinen Kalender.",
+      "exampleKo": "나는 모든 일정을 즉시 달력에 적어 둔다."
+    },
+    {
+      "id": "d7-48",
+      "cat": "학습·도구",
+      "type": "noun",
+      "article": "der",
+      "word": "Plan",
+      "plural": "die Pläne",
+      "meaning": "계획, 지도/노선도",
+      "example": "Unser Plan für die nächste Woche ist schon fertig.",
+      "exampleKo": "다음 주 계획은 벌써 다 세웠다."
+    }
+  ],
+  "grammar": {
+    "notes": [
+      {
+        "title": "2. 격(Kasus) 관사 변화표 — 1격 · 4격 · 3격",
+        "table": {
+          "headers": [
+            "격 (Kasus)",
+            "한국어 역할",
+            "남성 (der)",
+            "여성 (die)",
+            "중성 (das)",
+            "복수 (die)"
+          ],
+          "rows": [
+            [
+              "1격 Nominativ",
+              "주어 (~은/는/이/가)",
+              "der / ein / kein",
+              "die / eine / keine",
+              "das / ein / kein",
+              "die / – / keine"
+            ],
+            [
+              "4격 Akkusativ",
+              "직접목적어 (~을/를)",
+              "<b>den / einen / keinen</b>",
+              "die / eine / keine",
+              "das / ein / kein",
+              "die / – / keine"
+            ],
+            [
+              "3격 Dativ",
+              "간접목적어 (~에게)",
+              "<b>dem / einem / keinem</b>",
+              "<b>der / einer / keiner</b>",
+              "<b>dem / einem / keinem</b>",
+              "<b>den (+n) / – / keinen (+n)</b>"
+            ]
+          ]
+        },
+        "tip": "암기 공식: 4격은 '남성만' -n으로 변합니다(der→den). 3격은 남/중=dem, 여=der, 복수=den(+명사끝 n)!"
       },
-      questions: [
-        { q: "Was bestellt der Gast zum Essen?", options: ["Ein Brötchen mit Käse", "Die Gemüsesuppe", "Frisches Obst"], answer: 1 },
-        { q: "Warum hat der Gast nicht so viel Zeit?", options: ["Sein Zug fährt schon um 14 Uhr.", "Er muss seine Eltern besuchen.", "Er hat einen Termin beim Arzt."], answer: 0 },
-        { q: "Wie kommt der Gast zum Bahnhof?", options: ["Links raus, dann die erste Straße rechts.", "Rechts raus, geradeaus, dann die zweite Straße links.", "Mit dem Bus direkt vor dem Restaurant."], answer: 1 }
+      {
+        "title": "3. 인칭대명사 (Personalpronomen) 1격 · 4격 · 3격",
+        "table": {
+          "headers": [
+            "1격 (주어)",
+            "ich",
+            "du",
+            "er",
+            "sie (그녀)",
+            "es",
+            "wir",
+            "ihr",
+            "sie / Sie"
+          ],
+          "rows": [
+            [
+              "4격 (~을/를)",
+              "<b>mich</b>",
+              "<b>dich</b>",
+              "<b>ihn</b>",
+              "sie",
+              "es",
+              "uns",
+              "euch",
+              "sie / Sie"
+            ],
+            [
+              "3격 (~에게)",
+              "<b>mir</b>",
+              "<b>dir</b>",
+              "<b>ihm</b>",
+              "<b>ihr</b>",
+              "<b>ihm</b>",
+              "uns",
+              "euch",
+              "<b>ihnen / Ihnen</b>"
+            ]
+          ]
+        },
+        "tip": "대표 3격 동사: helfen(돕다), danken(감사하다), antworten(대답하다), gefallen(마음에 들다), schmecken(맛있다), gehören(~의 소유다). → Ich helfe <b>dir</b>! / Das Buch gefällt <b>mir</b>!"
+      }
+    ],
+    "drills": [
+      {
+        "id": "g1-01",
+        "type": "choice",
+        "prompt": "Ich trinke jeden Morgen ______ Kaffee. (der Kaffee)",
+        "options": [
+          "ein",
+          "eine",
+          "einen",
+          "einem"
+        ],
+        "answer": "einen",
+        "explain": "trinken은 4격 목적어를 취합니다. 남성(der Kaffee)의 4격 부정관사는 einen입니다."
+      },
+      {
+        "id": "g1-02",
+        "type": "choice",
+        "prompt": "Wir suchen ______ neue Wohnung. (die Wohnung)",
+        "options": [
+          "ein",
+          "eine",
+          "einen",
+          "einer"
+        ],
+        "answer": "eine",
+        "explain": "여성 명사(die Wohnung)는 1격과 4격 모두 eine입니다."
+      },
+      {
+        "id": "g1-03",
+        "type": "choice",
+        "prompt": "Ich lese heute ______ Buch. (das Buch)",
+        "options": [
+          "ein",
+          "eine",
+          "einen",
+          "einem"
+        ],
+        "answer": "ein",
+        "explain": "중성 명사(das Buch)는 4격에서도 그대로 ein입니다."
+      },
+      {
+        "id": "g1-04",
+        "type": "choice",
+        "prompt": "Sie hilft ______ Freund bei den Hausaufgaben. (der Freund)",
+        "options": [
+          "den",
+          "der",
+          "dem",
+          "das"
+        ],
+        "answer": "dem",
+        "explain": "helfen은 대표적인 3격(Dativ) 지배 동사입니다. 남성 3격 정관사는 dem입니다."
+      },
+      {
+        "id": "g1-05",
+        "type": "choice",
+        "prompt": "Kannst du ______ bitte helfen? (나를/나에게)",
+        "options": [
+          "ich",
+          "mich",
+          "mir",
+          "mein"
+        ],
+        "answer": "mir",
+        "explain": "helfen + 3격이므로 ich의 3격인 mir가 와야 합니다."
+      },
+      {
+        "id": "g1-06",
+        "type": "choice",
+        "prompt": "Ich verstehe ______ leider nicht. (너를)",
+        "options": [
+          "du",
+          "dich",
+          "dir",
+          "dein"
+        ],
+        "answer": "dich",
+        "explain": "verstehen은 4격 목적어를 취합니다. du의 4격은 dich입니다."
+      },
+      {
+        "id": "g1-07",
+        "type": "choice",
+        "prompt": "Das Buch gefällt ______ sehr gut. (그녀에게)",
+        "options": [
+          "sie",
+          "ihr",
+          "ihm",
+          "ihnen"
+        ],
+        "answer": "ihr",
+        "explain": "gefallen은 3격 동사입니다. sie(그녀)의 3격은 ihr입니다."
+      },
+      {
+        "id": "g1-08",
+        "type": "choice",
+        "prompt": "Ich gebe ______ Frau ______ Apfel. (die Frau, der Apfel)",
+        "options": [
+          "die / einen",
+          "der / einen",
+          "dem / ein",
+          "der / ein"
+        ],
+        "answer": "der / einen",
+        "explain": "geben은 '3격(사람) + 4격(사물)'을 취합니다. 여성 3격 = der, 남성 4격 = einen."
+      },
+      {
+        "id": "g1-11",
+        "type": "input",
+        "prompt": "빈칸에 알맞은 부정어(kein-)를 쓰세요: Ich habe heute ______ Zeit. (die Zeit)",
+        "answer": "keine",
+        "explain": "die Zeit는 여성 명사이므로 4격 부정어는 keine입니다."
+      },
+      {
+        "id": "g1-12",
+        "type": "input",
+        "prompt": "빈칸에 알맞은 부정어(kein-)를 쓰세요: Er hat ______ Termin. (der Termin)",
+        "answer": "keinen",
+        "explain": "der Termin은 남성 명사이므로 4격 목적어에서 keinen이 됩니다."
+      },
+      {
+        "id": "g1-13",
+        "type": "input",
+        "prompt": "빈칸에 알맞은 인칭대명사를 쓰세요: Bitte antworte ______ schnell! (나에게)",
+        "answer": "mir",
+        "explain": "antworten은 3격 동사입니다. ich의 3격은 mir입니다."
+      },
+      {
+        "id": "g1-14",
+        "type": "input",
+        "prompt": "빈칸에 알맞은 정관사를 쓰세요: Ich danke ______ Mann. (der Mann)",
+        "answer": "dem",
+        "explain": "danken은 3격 동사입니다. 남성 3격 정관사는 dem입니다."
+      },
+      {
+        "id": "g1-15",
+        "type": "input",
+        "prompt": "빈칸에 알맞은 정관사를 쓰세요: Er fragt ______ Lehrer. (der Lehrer)",
+        "answer": "den",
+        "explain": "fragen은 4격 동사입니다. 남성 4격 정관사는 den입니다."
+      },
+      {
+        "id": "g1-16",
+        "type": "input",
+        "prompt": "빈칸에 알맞은 인칭대명사를 쓰세요: Ich sehe ______ im Café. (그를, er)",
+        "answer": "ihn",
+        "explain": "sehen은 4격 동사입니다. er의 4격은 ihn입니다."
+      },
+      {
+        "id": "g1-17",
+        "type": "input",
+        "prompt": "빈칸에 알맞은 정관사를 쓰세요: Ich helfe ______ Kindern. (복수 die Kinder)",
+        "answer": "den",
+        "explain": "복수 3격 정관사는 den입니다(그리고 명사 끝에 -n이 붙어 Kindern이 됩니다)."
+      },
+      {
+        "id": "g1-20",
+        "type": "input",
+        "prompt": "한→독 작문: 나는 그 책을 필요로 한다. (das Buch, brauchen 사용)",
+        "answer": "Ich brauche das Buch.",
+        "accept": [
+          "Ich brauche das Buch",
+          "Ich brauche das Buch."
+        ],
+        "explain": "brauchen + 4격. 중성 정관사 4격은 그대로 das입니다."
+      }
+    ]
+  },
+  "readings": [
+    {
+      "id": "r1-2",
+      "title": "Text 2 · Ein Kaffee in Berlin (대화체)",
+      "level": "A1+",
+      "sentences": [
+        {
+          "de": "Kellner: Guten Morgen! Was möchten Sie trinken?",
+          "ko": "웨이터: 좋은 아침입니다! 무엇을 마시겠어요?"
+        },
+        {
+          "de": "Gast: Guten Morgen! Ich möchte bitte einen Kaffee und ein Wasser.",
+          "ko": "손님: 좋은 아침이에요! 커피 한 잔이랑 물 한 잔 주세요."
+        },
+        {
+          "de": "Kellner: Gern! Möchten Sie auch etwas essen?",
+          "ko": "웨이터: 알겠습니다! 뭐 좀 드시겠어요?"
+        },
+        {
+          "de": "Gast: Ja, ich nehme ein Brötchen mit Käse, bitte.",
+          "ko": "손님: 네, 치즈 넣은 작은 빵 하나 할게요."
+        },
+        {
+          "de": "Nachbarin: Entschuldigung, ist dieser Platz noch frei?",
+          "ko": "옆자리 손님: 실례지만, 이 자리 아직 비어 있나요?"
+        },
+        {
+          "de": "Gast: Ja, klar! Bitte schön.",
+          "ko": "손님: 네, 물론이죠! 앉으세요."
+        },
+        {
+          "de": "Nachbarin: Danke! Sie lernen Deutsch? Ich sehe Ihr Buch auf dem Tisch.",
+          "ko": "옆자리 손님: 고마워요! 독일어 공부하시나요? 테이블 위에 책이 보이네요."
+        },
+        {
+          "de": "Gast: Genau! Ich komme aus Korea und lerne gerade sehr intensiv.",
+          "ko": "손님: 맞아요! 저는 한국에서 왔고 지금 아주 집중적으로 배우고 있어요."
+        },
+        {
+          "de": "Nachbarin: Super! Sie sprechen schon wirklich gut. Wenn Sie Fragen haben, helfe ich Ihnen gern!",
+          "ko": "옆자리 손님: 대단해요! 벌써 정말 잘하시네요. 질문 있으시면 기꺼이 도와드릴게요!"
+        }
+      ],
+      "glossary": {
+        "möchten": {
+          "base": "möchten (화법조동사)",
+          "meaning": "~하고 싶다 (공손한 주문 표현)"
+        },
+        "nehme": {
+          "base": "nehmen (nimmt)",
+          "meaning": "고르다, 주문하다, 취하다"
+        },
+        "Brötchen": {
+          "base": "das Brötchen, -",
+          "meaning": "작은 빵 (독일 아침 대표 빵)"
+        },
+        "Entschuldigung": {
+          "base": "die Entschuldigung",
+          "meaning": "실례합니다, 죄송합니다"
+        },
+        "Platz": {
+          "base": "der Platz, ¨-e",
+          "meaning": "자리, 광장"
+        },
+        "klar": {
+          "base": "Ja, klar!",
+          "meaning": "응, 물론이지!"
+        },
+        "Tisch": {
+          "base": "auf dem Tisch (+Dativ)",
+          "meaning": "테이블 위에"
+        },
+        "gerade": {
+          "base": "gerade",
+          "meaning": "지금 막, 현재"
+        },
+        "Ihnen": {
+          "base": "Sie의 3격 (당신에게)",
+          "meaning": "helfen + Ihnen = 당신을 돕다"
+        }
+      },
+      "questions": [
+        {
+          "q": "Was bestellt der Gast zum Trinken?",
+          "options": [
+            "Einen Tee und ein Wasser",
+            "Einen Kaffee und ein Wasser",
+            "Nur einen Kaffee"
+          ],
+          "answer": 1
+        },
+        {
+          "q": "Woher weiß die Nachbarin, dass der Gast Deutsch lernt?",
+          "options": [
+            "Sie sieht sein Buch auf dem Tisch.",
+            "Der Kellner sagt es ihr.",
+            "Er telefoniert auf Deutsch."
+          ],
+          "answer": 0
+        }
       ]
     }
   ],
-
-  output: {
-    writingPrompt: {
-      title: "Day 2 작문 과제: Was ich heute machen muss und am Wochenende machen will",
-      instructions: "6~8문장으로 오늘 꼭 해야 하는 일(müssen/sollen), 주말에 하고 싶은 일(wollen/möchten/können), 그리고 친구나 자신에게 보내는 응원 한마디(명령형 1개!)를 써보세요. 소유관사(mein/dein/unser 등)도 2개 이상 넣어보세요!",
-      starters: [
-        "Heute muss ich ... und ...",
-        "Ich will in zwei Monaten ..., deshalb ...",
-        "Am Wochenende möchte ich gern mit meinem Freund / meiner Familie ...",
-        "Ich kann schon ..., aber ich soll noch mehr ...",
-        "Vergiss nicht: ...! / Gib nicht auf, lern jeden Tag!"
+  "output": {
+    "writingPrompt": {
+      "title": "Day 2 작문 과제: Im Café mit einem Freund (1·4·3격 연습)",
+      "instructions": "6~8문장으로 카페에서 음료를 주문하고 친구와 나눈 짧은 이야기를 써보세요. ① 남성 4격(einen/den) ② 3격 동사(helfen/danken/antworten/gefallen) ③ 인칭대명사 4격·3격(mich/dich/ihn/mir/dir)을 각 1회 이상 넣어보세요!",
+      "starters": [
+        "Heute gehe ich mit einem Freund ins Café.",
+        "Ich trinke einen Kaffee und mein Freund trinkt einen Tee.",
+        "Das Café gefällt mir sehr gut, denn es ist ruhig.",
+        "Ich verstehe ihn sehr gut und er hilft mir oft beim Lernen.",
+        "Ich gebe meinem Freund das Wörterbuch.",
+        "Vielen Dank! Bis bald!"
       ]
     },
-    speakingRoleplay: {
-      title: "Day 2 회화 롤플레이 & 2분 독백",
-      scenarios: [
-        { name: "시나리오 1: 뮌헨 식당 주문 + 카드 결제 + 기차역 길 묻기", desc: "화법조동사(möchte/kann/darf)로 음식 주문하고 계산한 뒤, 기차역 가는 길 묻기", promptToCopy: "Day 2 회화 롤플레이 시나리오 1 (뮌헨 식당 주문 + 기차역 길 묻기) 시작하자! 네가 식당 직원 역할로 먼저 독일어로 인사하고 자리 안내해 줘." },
-        { name: "시나리오 2: 나의 목표와 규칙 2분 독백 (Monolog)", desc: "타이머를 켜고 내가 60일간 해야 할 것(müssen), 하고 싶은 것(wollen), 하면 안 되는 것(nicht dürfen)을 독일어로 2분간 말하기", promptToCopy: "Day 2 '60일 동안 해야 할 것/하면 안 되는 것' 2분 독백을 연습했어. 내가 말한 문장을 보낼 테니 화법조동사 어순과 소유관사를 중심으로 교정해 줘!" }
+    "speakingRoleplay": {
+      "title": "Day 2 회화 롤플레이 & 2분 독백",
+      "scenarios": [
+        {
+          "name": "시나리오 1: 베를린 카페 스몰톡",
+          "desc": "커피를 주문하고 옆자리 독일인과 자기소개·독일어 공부 목표 이야기하기",
+          "promptToCopy": "Day 1 회화 롤플레이 시나리오 1 (베를린 카페 스몰톡) 시작하자! 네가 먼저 웨이터와 옆자리 독일인 역할로 독일어 한 마디 건네줘."
+        },
+        {
+          "name": "시나리오 2: 3격·4격 즉석 문장 변환 2분 스피킹",
+          "desc": "주변 사물과 사람(친구·가족·책·커피)을 보고 '나는 ~를 본다(4격) / ~에게 ~를 준다(3격+4격)' 문장을 소리 내어 말하기",
+          "promptToCopy": "Day 2 1·4·3격 관사·인칭대명사 스피킹 드릴을 연습하자! 네가 한국어 문장을 하나씩 내면 내가 독일어로 답할게. 바로바로 격 변화 피드백 해줘!"
+        }
       ]
     }
   }

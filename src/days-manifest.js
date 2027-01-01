@@ -28,6 +28,34 @@ export default {
     {
       "day": 7,
       "file": "data/day07.js"
+    },
+    {
+      "day": 8,
+      "file": "data/day08.js"
+    },
+    {
+      "day": 9,
+      "file": "data/day09.js"
+    },
+    {
+      "day": 10,
+      "file": "data/day10.js"
+    },
+    {
+      "day": 11,
+      "file": "data/day11.js"
+    },
+    {
+      "day": 12,
+      "file": "data/day12.js"
+    },
+    {
+      "day": 13,
+      "file": "data/day13.js"
+    },
+    {
+      "day": 14,
+      "file": "data/day14.js"
     }
   ]
 };

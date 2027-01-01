@@ -175,7 +175,7 @@ test("Basic Auth protects /german/* when AUTH_PASSWORD is set", async () => {
   );
   assert.equal(okAuth.status, 200);
   const body = await okAuth.json();
-  assert.equal(body.days.length, 7);
+  assert.equal(body.days.length, 14);
   assert.deepEqual(body.days[0], { day: 1, file: "data/day01.js" });
 
   // Root path redirects to /german/ before auth check

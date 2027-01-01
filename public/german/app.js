@@ -1054,8 +1054,12 @@
       let footText = d.vocabTarget ? `목표 +${d.vocabTarget}단어 · 준비 예정` : "복습·평가 · 준비 예정";
       if (isReady) {
         const list = pack.vocab || [];
-        const masteredCnt = list.filter((v) => isMastered(v.id)).length;
-        footText = `${list.length}단어 · 마스터 ${masteredCnt}/${list.length}`;
+        if (list.length === 0) {
+          footText = "복습·평가일 (신규 0단어)";
+        } else {
+          const masteredCnt = list.filter((v) => isMastered(v.id)).length;
+          footText = `${list.length}단어 · 마스터 ${masteredCnt}/${list.length}`;
+        }
       }
 
       const pillHtml = isCurrent
@@ -1151,8 +1155,17 @@
     document.getElementById("todayHoursValue").textContent = `${formatHM(totalTodaySec)} / ${ROADMAP.dailyHoursTarget}h`;
 
     const allVocab = dayData.vocab || [];
-    const mastered = allVocab.filter((v) => isMastered(v.id)).length;
-    document.getElementById("masteredCountValue").textContent = `${mastered} / ${allVocab.length}`;
+    const masteredLabelEl = document.getElementById("masteredCountLabel");
+    if (allVocab.length === 0) {
+      const cumVocab = getCumulativeVocabUpTo(state.currentDay);
+      const cumMastered = cumVocab.filter((v) => isMastered(v.id)).length;
+      if (masteredLabelEl) masteredLabelEl.textContent = "누적 마스터";
+      document.getElementById("masteredCountValue").textContent = `${cumMastered} / ${cumVocab.length}`;
+    } else {
+      const mastered = allVocab.filter((v) => isMastered(v.id)).length;
+      if (masteredLabelEl) masteredLabelEl.textContent = "마스터 단어";
+      document.getElementById("masteredCountValue").textContent = `${mastered} / ${allVocab.length}`;
+    }
 
     const todayDue = allVocab.filter((v) => isDue(v.id)).length;
     const allLoaded = getAllLoadedVocab();
@@ -1186,7 +1199,11 @@
     // Dynamic tab & quick-launch labels per Day
     const shortTopic = String(dayData.title || "").replace(/^Day\s*\d+\s*·\s*/, "");
     const qlVocab = document.getElementById("qlVocabTitle");
-    if (qlVocab) qlVocab.textContent = `🃏 단어장 ${allVocab.length}개 돌리기`;
+    if (qlVocab) {
+      qlVocab.textContent = allVocab.length
+        ? `🃏 단어장 ${allVocab.length}개 돌리기`
+        : "🔁 누적 단어 총복습하기";
+    }
     const qlGrammar = document.getElementById("qlGrammarTitle");
     if (qlGrammar) qlGrammar.textContent = `📐 문법 ${drills.length}문제 드릴`;
     const qlGrammarSub = document.getElementById("qlGrammarSub");
@@ -1504,10 +1521,23 @@
   function renderFlashcard() {
     const fc = document.getElementById("flashcard");
     const empty = document.getElementById("fcEmptyState");
+    const source = getActiveVocabSource();
 
     if (!vocabQueue.length) {
       fc.style.display = "none";
       empty.style.display = "flex";
+      const titleEl = document.getElementById("fcEmptyTitle");
+      const descEl = document.getElementById("fcEmptyDesc");
+      const showAllBtn = document.getElementById("fcShowAllBtn");
+      if (source.length === 0) {
+        if (titleEl) titleEl.textContent = "🔁 오늘은 복습 & 점검의 날입니다!";
+        if (descEl) descEl.textContent = "신규 단어 부담 없이 지금까지 배운 단어를 누적 복습하고, 문법 점검 테스트로 실력을 다져 보세요.";
+        if (showAllBtn) showAllBtn.style.display = "none";
+      } else {
+        if (titleEl) titleEl.textContent = "🎉 오늘 단어를 모두 학습했습니다!";
+        if (descEl) descEl.textContent = "복습할 단어가 있는지 확인하거나, 오늘 단어를 한 번 더 둘러볼 수 있어요.";
+        if (showAllBtn) showAllBtn.style.display = "";
+      }
       return;
     }
     fc.style.display = "flex";
@@ -1566,22 +1596,32 @@
     return out;
   }
 
+  function getVocabAvailableDays() {
+    const allDays = window.DEUTSCH_DAYS || {};
+    return availableDays.filter((d) => (allDays[d]?.vocab || []).length > 0);
+  }
+
   function getStudiedOrCompletedDays() {
     const allDays = window.DEUTSCH_DAYS || {};
-    const matched = availableDays.filter((d) => {
+    const vocabDays = getVocabAvailableDays();
+    const matched = vocabDays.filter((d) => {
       if (state.completedDays[d]) return true;
       const list = allDays[d]?.vocab || [];
       return list.some((v) => isStudied(v.id));
     });
-    return matched.length ? matched : [state.currentDay];
+    if (matched.length) return matched;
+    const upToCurrent = vocabDays.filter((d) => d <= state.currentDay);
+    if (upToCurrent.length) return upToCurrent;
+    return vocabDays.length ? [vocabDays[0]] : [state.currentDay];
   }
 
   function ensureReviewDaySelection() {
+    const vocabDays = getVocabAvailableDays();
     if (!reviewSelectionManual || reviewSelectedDays.size === 0) {
       reviewSelectedDays = new Set(getStudiedOrCompletedDays());
     } else {
       for (const d of [...reviewSelectedDays]) {
-        if (!availableDays.includes(d)) reviewSelectedDays.delete(d);
+        if (!vocabDays.includes(d)) reviewSelectedDays.delete(d);
       }
       if (reviewSelectedDays.size === 0) {
         reviewSelectedDays = new Set(getStudiedOrCompletedDays());
@@ -1609,7 +1649,7 @@
     const chipsWrap = document.getElementById("reviewDayChips");
     if (chipsWrap) {
       chipsWrap.innerHTML = "";
-      availableDays.forEach((d) => {
+      getVocabAvailableDays().forEach((d) => {
         const list = allDays[d]?.vocab || [];
         const dueCnt = list.filter((v) => isReviewDue(v.id)).length;
         const isDone = Boolean(state.completedDays[d]);
@@ -1828,6 +1868,13 @@
     const cat = document.getElementById("vocabCatFilter").value;
     const tbody = document.getElementById("vocabTableBody");
     tbody.innerHTML = "";
+
+    if (source.length === 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="6" style="text-align:center; padding:24px;" class="muted">오늘은 신규 단어가 없는 복습·평가일입니다. 위의 <strong>복습하기</strong> 탭에서 누적 단어를 복습해 보세요.</td>`;
+      tbody.appendChild(tr);
+      return;
+    }
 
     const rows = source.filter((v) => {
       if (cat !== "all" && v.cat !== cat) return false;
@@ -2243,7 +2290,7 @@
             }
           </div>
           <div class="road-title">${escapeHtml(d.title)}</div>
-          <div class="road-meta">${d.vocabTarget ? `+${d.vocabTarget}단어 · ` : ""}${escapeHtml((d.resources || []).join(", "))}</div>
+          <div class="road-meta">${d.vocabTarget ? `+${d.vocabTarget}단어 · ` : "복습·평가 (신규 0단어) · "}${escapeHtml((d.resources || []).join(", "))}</div>
         `;
         card.querySelector("input").addEventListener("change", (e) => {
           state.completedDays[d.day] = e.target.checked;
@@ -2521,12 +2568,13 @@
       showToast(reviewReverse ? "🇰🇷→🇩🇪 뜻 보고 독일어 떠올리기" : "🇩🇪→🇰🇷 독일어 보고 뜻 떠올리기");
     });
     document.getElementById("revPresetAll").addEventListener("click", () => {
-      const allSelected = availableDays.every((d) => reviewSelectedDays.has(d));
+      const vocabDays = getVocabAvailableDays();
+      const allSelected = vocabDays.length > 0 && vocabDays.every((d) => reviewSelectedDays.has(d));
       if (allSelected) {
         reviewSelectedDays = new Set(getStudiedOrCompletedDays());
         reviewSelectionManual = false;
       } else {
-        reviewSelectedDays = new Set(availableDays);
+        reviewSelectedDays = new Set(vocabDays);
         reviewSelectionManual = true;
       }
       renderReviewView(true);

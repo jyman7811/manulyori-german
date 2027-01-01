@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#263029" />
-  <title>Deutsch B2 · 60일 부트캠프 스튜디오</title>
+  <title>Deutsch B2 · 90일 부트캠프 스튜디오</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" />
@@ -24,14 +24,14 @@
         </div>
         <div>
           <div class="brand-title">Deutsch B2</div>
-          <div class="brand-sub">60일 초압축 부트캠프</div>
+          <div class="brand-sub">90일 A1→B2 부트캠프</div>
         </div>
       </div>
 
       <div class="day-switcher">
         <div class="day-switcher-head">
           <label for="dayPickerTrigger">학습 일차</label>
-          <span class="day-ready-count" id="dayReadyCount">7일 준비됨</span>
+          <span class="day-ready-count" id="dayReadyCount">14일 준비됨</span>
         </div>
         <div class="day-stepper">
           <button class="day-step-btn" id="prevDayBtn" title="이전 일차">◀</button>
@@ -104,15 +104,15 @@
         <div class="topbar-right">
           <div class="stat-chip">
             <span class="stat-chip-label">D-Day</span>
-            <strong id="ddayValue">D-60</strong>
+            <strong id="ddayValue">D-90</strong>
           </div>
           <div class="stat-chip">
             <span class="stat-chip-label">오늘 학습</span>
             <strong id="todayHoursValue">0h 00m / 8h</strong>
           </div>
           <div class="stat-chip">
-            <span class="stat-chip-label">마스터 단어</span>
-            <strong id="masteredCountValue">0 / 70</strong>
+            <span class="stat-chip-label" id="masteredCountLabel">마스터 단어</span>
+            <strong id="masteredCountValue">0 / 55</strong>
           </div>
         </div>
       </header>
@@ -152,7 +152,7 @@
             <h3 class="sub-heading">빠른 학습 시작</h3>
             <div class="quick-launch">
               <button class="quick-btn" data-goto="vocab">
-                <strong id="qlVocabTitle">🃏 단어장 70개 돌리기</strong>
+                <strong id="qlVocabTitle">🃏 단어장 55개 돌리기</strong>
                 <span>der·die·das 성별 색 + 독일어 음성</span>
               </button>
               <button class="quick-btn" data-goto="grammar">
@@ -174,8 +174,8 @@
         <!-- Overview Stats Row -->
         <div class="grid-4 dashboard-kpi-row">
           <div class="card kpi-card">
-            <div class="kpi-label">60일 전체 진행률</div>
-            <div class="kpi-value" id="kpiRoadmap">0 / 60일</div>
+            <div class="kpi-label">90일 전체 진행률</div>
+            <div class="kpi-value" id="kpiRoadmap">0 / 90일</div>
             <div class="progress-bar"><div class="progress-fill" id="kpiRoadmapBar" style="width:0%"></div></div>
           </div>
           <div class="card kpi-card">
@@ -202,7 +202,7 @@
           <div class="segmented" id="vocabModeTabs">
             <button class="seg-btn active" data-vmode="study">오늘의 단어</button>
             <button class="seg-btn" id="vocabReviewTabBtn" data-vmode="review">복습하기 <span class="tab-cnt" id="vocabReviewTabCnt">(0)</span></button>
-            <button class="seg-btn" id="vocabListTabBtn" data-vmode="list">전체 목록 (70)</button>
+            <button class="seg-btn" id="vocabListTabBtn" data-vmode="list">전체 목록 (55)</button>
           </div>
           <div class="toolbar-right" id="vocabStudyControls">
             <select id="vocabCatFilter" aria-label="주제별 보기">
@@ -264,8 +264,8 @@
               </div>
             </div>
             <div class="empty-state" id="fcEmptyState" style="display:none;">
-              <h3>🎉 오늘 단어를 모두 학습했습니다!</h3>
-              <p class="muted">복습할 단어가 있는지 확인하거나, 오늘 단어를 한 번 더 둘러볼 수 있어요.</p>
+              <h3 id="fcEmptyTitle">🎉 오늘 단어를 모두 학습했습니다!</h3>
+              <p class="muted" id="fcEmptyDesc">복습할 단어가 있는지 확인하거나, 오늘 단어를 한 번 더 둘러볼 수 있어요.</p>
               <div class="rev-empty-actions">
                 <button class="btn btn-primary" id="fcGoReviewBtn">🔁 누적 복습 하러 가기</button>
                 <button class="btn btn-secondary" id="fcShowAllBtn">오늘 단어 다시 보기</button>
@@ -526,16 +526,16 @@
           </div>
         </div>
 
-        <!-- 60-Day Interactive Roadmap -->
+        <!-- 90-Day Interactive Roadmap -->
         <div class="card" style="margin-top: 20px;">
           <div class="card-header">
-            <h2>60일 A1 → B2 부트캠프 전체 로드맵</h2>
+            <h2>90일 A1 → B2 부트캠프 전체 로드맵</h2>
             <div class="segmented" id="roadmapPhaseFilter">
-              <button class="seg-btn active" data-phase="all">전체 (60일)</button>
-              <button class="seg-btn" data-phase="A1">A1 (1–7)</button>
-              <button class="seg-btn" data-phase="A2">A2 (8–14)</button>
-              <button class="seg-btn" data-phase="B1">B1 (15–28)</button>
-              <button class="seg-btn" data-phase="B2">B2 (29–60)</button>
+              <button class="seg-btn active" data-phase="all">전체 (90일)</button>
+              <button class="seg-btn" data-phase="A1">A1 (1–14)</button>
+              <button class="seg-btn" data-phase="A2">A2 (15–28)</button>
+              <button class="seg-btn" data-phase="B1">B1 (29–49)</button>
+              <button class="seg-btn" data-phase="B2">B2 (50–90)</button>
             </div>
           </div>
           <div class="roadmap-grid" id="roadmapGrid"></div>

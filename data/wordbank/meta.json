@@ -1,0 +1,21 @@
+{
+  "description": "Official Goethe-Institut A1-B1 Wortliste + CEFR/Erkundungen B2 reference wordbank for authoring and verifying dayXX.js lessons.",
+  "sources": {
+    "A1": "Goethe-Institut Start Deutsch 1 Wortliste (ilkermeliksitki/goethe-institute-wordlist)",
+    "A2": "Goethe-Zertifikat A2 Wortliste (pure new lemmas excluding A1)",
+    "B1": "Goethe-Zertifikat B1 Wortliste (pure new lemmas excluding A1-A2)",
+    "B2": "CEFR B2 (Adityav20/vocabforge-cefr-german) + Erkundungen B2 thematic expressions (excluding A1-B1)"
+  },
+  "counts": {
+    "A1": 674,
+    "A2": 628,
+    "B1": 1694,
+    "B2": 1290
+  },
+  "cumulative": {
+    "A1": 674,
+    "A2": 1302,
+    "B1": 2996,
+    "B2": 4286
+  }
+}
