@@ -1,5 +1,7 @@
 # manulyori-german (Cloudflare Workers)
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 `Deutsch_B2_Bootcamp` 웹앱을 `https://manulyori.xyz/german/` 경로에서 무료로 실행하기 위한 Cloudflare Workers 프로젝트입니다.
 
 ## 주요 기능
@@ -41,3 +43,8 @@ npm install
 npm run dev
 # http://localhost:8787/german/ 접속
 ```
+
+## 라이선스
+이 프로젝트의 자체 소스 코드 및 오리지널 콘텐츠는 **MIT + NO CLAUDE License (MITNC-1.0)** (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`)를 따릅니다. 자세한 내용은 [LICENSE](LICENSE) 파일을 참고하세요.
+
+> `data/wordbank/` 내 외부 참조 어휘 데이터는 각 원출처의 저작권 및 표기를 유지합니다.
